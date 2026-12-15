@@ -1,0 +1,73 @@
+rules_version = '2';
+// Çiçek Toptan: kim neyi görebilir, neyi değiştirebilir.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function owner() { return get(/databases/$(database)/documents/settings/owner).data; }
+    function isPatron() {
+      return signedIn() && exists(/databases/$(database)/documents/settings/owner) && owner().uid == request.auth.uid;
+    }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isStaff() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && me().active == true && me().role in ['satis', 'sofor'];
+    }
+    function isTeam() { return isPatron() || isStaff(); }
+
+    // Personel bir haftalık belgede var olan kaydı silemez (sadece ekler/düzenler).
+    function keepsKeys(k) {
+      return !(k in resource.data)
+        || (k in request.resource.data && request.resource.data[k].keys().hasAll(resource.data[k].keys()));
+    }
+    function ownWeekDoc(docId) {
+      return docId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}__' + request.auth.uid + '$');
+    }
+
+    // Patron kaydı: bir kez açılır, sonra değişmez.
+    match /settings/owner {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if isTeam() || (signedIn() && request.auth.uid == uid);
+      allow write: if isPatron();
+    }
+
+    match /products/{id} {
+      allow read: if isTeam();
+      allow write: if isPatron();
+    }
+
+    match /customers/{id} {
+      allow read: if isTeam();
+      allow create: if isPatron() || (isStaff()
+        && request.resource.data.get('opening', 0) == 0
+        && request.resource.data.get('limit', '') == ''
+        && request.resource.data.get('vade', 30) == 30);
+      allow update: if isPatron() || (isStaff()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['opening', 'limit', 'since', 'vade']));
+      allow delete: if isPatron();
+    }
+
+    match /reminders/{id} {
+      allow read, create, update: if isTeam();
+      allow delete: if isPatron();
+    }
+
+    // Haftalık satış/tahsilat/teslimat belgeleri: "yyyy-aa-gg__kişi".
+    match /days/{docId} {
+      allow read: if isTeam();
+      allow create: if isPatron() || (isStaff() && ownWeekDoc(docId));
+      allow update: if isPatron() || (isStaff() && ownWeekDoc(docId)
+        && keepsKeys('sales') && keepsKeys('payments') && keepsKeys('moves') && keepsKeys('deliveries'));
+      allow delete: if isPatron();
+    }
+
+    // Sadece patron: tedarikçiler, alımlar ve tedarikçi ödemeleri.
+    match /suppliers/{id} { allow read, write: if isPatron(); }
+    match /pdays/{docId}  { allow read, write: if isPatron(); }
+  }
+}

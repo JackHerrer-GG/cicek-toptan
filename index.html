@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Çiçek Toptan CRM</title>
+<meta name="description" content="Çiçek toptancıları için müşteri ve cari hesap takip uygulaması. Çiçekçi müşterileri, veresiye bakiyeleri, satışlar, ön siparişler, tahsilatlar, stok, fire ve tedarikçi alımları tek yerde tutulur. Yeşil ve pembe tonlarda, telefona uygun, alt menülü bir iş uygulaması; bir CRM ve ön muhasebe defteri gibi çalışır.">
+<meta name="theme-color" content="#1d5a3f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Çiçek Toptan">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8f5,#0f1a15);--card:light-dark(#fff,#16241d);--ink:light-dark(#14231b,#e8f0ea);--mute:light-dark(#5d6f64,#9db0a4);--line:light-dark(#e2e9e3,#24372c);--leaf:light-dark(#1d5a3f,#5fc08f);--leafbg:light-dark(#1d5a3f,#123826);--pink:light-dark(#d9325e,#ff6f93);--pinkbg:light-dark(#fde8ee,#3a1622);--warn:light-dark(#b45a00,#ffb24d);--warnbg:light-dark(#fff2e0,#3a2a12);--ok:light-dark(#18794e,#5fd59a);--okbg:light-dark(#e4f5ec,#13321f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+body.lock{overflow:hidden}
+h1,h2,h3{margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--leafbg);color:#fff;padding:14px 16px 18px}
+.top .in{max-width:1100px;margin:auto;display:flex;align-items:center;gap:12px}
+.top h1{font-size:22px;font-weight:800;flex:1;display:flex;align-items:center;gap:10px}
+.top svg{flex:none}
+.st{font-size:13px;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:99px;white-space:nowrap}
+.st.err{background:#d9325e}
+.acct{border:0;width:40px;height:40px;border-radius:99px;background:#ff6f93;color:#fff;font-weight:800;font-size:15px;flex:none}
+.gate{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:28px 16px}
+.gbox{max-width:420px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.gbox h2{font-size:24px;margin-bottom:6px}.gbox p{color:var(--mute);margin:0 0 16px}
+.gbox input,.gbox select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-top:4px}
+.gbox .btn{width:100%;margin-top:6px}.gbox .lnk{background:none;border:0;color:var(--leaf);font-weight:700;padding:10px 0;width:100%}
+.gerr{color:var(--pink);font-weight:700;font-size:14px;min-height:20px;margin:4px 0}
+main{max-width:1100px;margin:auto;padding:16px}
+nav.bot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.bot button{background:none;border:0;padding:8px 2px 10px;font-size:12px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px}
+nav.bot button svg{width:24px;height:24px}
+nav.bot button.on{color:var(--leaf)}
+nav.bot button.fab span.c{background:var(--pink);color:#fff;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;margin-top:-20px;box-shadow:0 4px 14px rgba(217,50,94,.4)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h3{font-size:17px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h3 .sp{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.kpi small{color:var(--mute);font-size:13px}
+.kpi.hl{background:var(--leaf);color:light-dark(#fff,#0f1a15);border-color:transparent}.kpi.hl small{color:inherit;opacity:.85}
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;background:var(--leaf);color:light-dark(#fff,#0f1a15);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pk{background:var(--pink);color:#fff}
+.btn.gh{background:transparent;color:var(--leaf);border:1.5px solid var(--line)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn.dn{background:transparent;color:var(--pink);border:1.5px solid var(--pinkbg)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.list{display:flex;flex-direction:column}
+.it{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;text-align:start;width:100%}
+.it:last-child{border-bottom:0}
+.it .m{flex:1}
+.it .t{font-weight:700;display:block}
+.it .s{color:var(--mute);font-size:14px;display:block}
+.it .r{text-align:end;font-weight:800;white-space:nowrap}
+.it .r small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:var(--okbg);color:var(--leaf);flex:none}
+.neg{color:var(--pink)}.pos{color:var(--ok)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--warnbg);color:var(--warn)}
+.tag.p{background:var(--pinkbg);color:var(--pink)}.tag.g{background:var(--okbg);color:var(--ok)}
+.empty{color:var(--mute);text-align:center;padding:18px 8px}
+.srch{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.srch input{flex:1 1 200px}
+input,select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:16px}
+textarea{min-height:90px}
+label.f{display:block;margin-bottom:12px;font-weight:600;font-size:14px}
+label.f>span{display:block;margin-bottom:4px;color:var(--mute)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;min-height:38px;font-size:14px;font-weight:600}
+.chip.on{background:var(--leaf);border-color:var(--leaf);color:light-dark(#fff,#0f1a15)}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.day{flex:none;scroll-snap-align:start;background:var(--pinkbg);border-radius:14px;padding:10px 14px;min-width:140px}
+.day b{font-size:24px;font-weight:800;color:var(--pink);display:block;line-height:1}
+.day span{font-size:13px;font-weight:600}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--leaf)}
+.bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar.pk i{background:var(--pink)}
+.hero{background:var(--leafbg);color:#fff;margin:-16px -16px 16px;padding:4px 16px 20px}
+.hero .in{max-width:1100px;margin:auto}
+.hero small{opacity:.85}
+.hero .big{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+</style>
+<header class="top"><div class="in">
+<h1><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><g fill="#ff6f93"><ellipse cx="16" cy="8" rx="4" ry="6"/><ellipse cx="16" cy="24" rx="4" ry="6"/><ellipse cx="8" cy="16" rx="6" ry="4"/><ellipse cx="24" cy="16" rx="6" ry="4"/></g><g fill="#ffa3bb"><ellipse cx="10.3" cy="10.3" rx="3.5" ry="5.5" transform="rotate(-45 10.3 10.3)"/><ellipse cx="21.7" cy="21.7" rx="3.5" ry="5.5" transform="rotate(-45 21.7 21.7)"/><ellipse cx="21.7" cy="10.3" rx="3.5" ry="5.5" transform="rotate(45 21.7 10.3)"/><ellipse cx="10.3" cy="21.7" rx="3.5" ry="5.5" transform="rotate(45 10.3 21.7)"/></g><circle cx="16" cy="16" r="4.5" fill="#ffd166"/></svg>Çiçek Toptan</h1>
+<span class="st" id="st">Bağlanıyor…</span>
+<button class="acct" id="acct" hidden aria-label="Hesabım"></button>
+</div></header>
+<div class="gate" id="gate" hidden><div class="gbox" id="gbox"></div></div>
+<main id="main"><p class="empty">Yükleniyor…</p></main>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:40;display:flex;justify-content:center;align-items:flex-end}
+.sheet[hidden]{display:none}
+.scrim{position:absolute;inset:0;background:rgba(5,15,10,.5)}
+.panel{position:relative;background:var(--bg);width:100%;max-width:720px;max-height:94vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column}
+.panel header{display:flex;align-items:center;gap:8px;padding:12px 12px;border-bottom:1px solid var(--line)}
+.panel header h2{flex:1;font-size:19px}
+.ib{background:none;border:0;width:44px;height:44px;border-radius:12px;font-size:22px;display:grid;place-items:center}
+.ib:hover{background:var(--line)}
+#shB{overflow-y:auto;padding:16px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+@media(min-width:760px){.sheet{align-items:center}.panel{border-radius:20px;max-height:90vh}}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) 84px 96px 36px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ln input{min-height:42px;padding:8px}
+.ln .nm{font-weight:700;font-size:15px}
+.ln .nm small{display:block;color:var(--mute);font-weight:500}
+.ln .x{background:none;border:0;color:var(--pink);font-size:22px;height:42px}
+.lh{display:grid;grid-template-columns:minmax(0,1fr) 84px 96px 36px;gap:6px;font-size:12px;color:var(--mute);font-weight:700}
+.pchips{display:flex;gap:6px;flex-wrap:wrap;max-height:180px;overflow-y:auto;margin:8px 0 12px}
+.pchips button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:6px 10px;font-size:14px;font-weight:600;text-align:start;min-height:44px}
+.pchips button small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;padding:6px 0}
+.tot b{font-size:24px;font-weight:800}
+.warnbox{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin-bottom:12px}
+.led{width:100%;border-collapse:collapse;font-size:14px}
+.led th,.led td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+.led td.n,.led th.n{text-align:end;white-space:nowrap}
+.led tr.cl{cursor:pointer}
+.led tr.cl:hover td{background:var(--okbg)}
+.bal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.bal .big{font-size:32px;font-weight:800;letter-spacing:-.02em}
+.dlg{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(5,15,10,.55);padding:20px}
+.dlg[hidden]{display:none}
+.dlg div{background:var(--card);border-radius:18px;padding:20px;max-width:380px;width:100%}
+.dlg p{margin:0 0 16px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:70;max-width:90vw;font-size:15px}
+.toast[hidden]{display:none}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<div class="sheet" id="sh" hidden><div class="scrim" id="shS"></div><section class="panel" role="dialog" aria-modal="true" aria-labelledby="shT"><header><button class="ib" id="shBack" aria-label="Geri">←</button><h2 id="shT"></h2><button class="ib" id="shX" aria-label="Kapat">✕</button></header><div id="shB"></div></section></div>
+<div class="dlg" id="dlg" hidden><div><p id="dlgM"></p><div class="row" style="justify-content:flex-end"><button class="btn gh" id="dlgN">Vazgeç</button><button class="btn pk" id="dlgY">Evet</button></div></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<nav class="bot" id="nav">
+<button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Özet</button>
+<button data-v="cust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 20c0-3-2-5-5-5"/></svg>Müşteriler</button>
+<button data-v="sale" class="fab"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></span>Satış</button>
+<button data-v="prod"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3"/><path d="M12 11v10M12 16c-3 0-5-2-5-4M12 18c3 0 5-2 5-4M9 6a3 3 0 0 1 6 0"/></svg>Ürün/Stok</button>
+<button data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Rapor/Diğer</button>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tl=n=>(Number(n)||0).toLocaleString('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:2});
+const num=n=>(Number(n)||0).toLocaleString('tr-TR',{maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pdate=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
+const fdate=s=>s?pdate(s).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'}):'';
+const fdateS=s=>s?pdate(s).toLocaleDateString('tr-TR',{day:'numeric',month:'short'}):'';
+const dd=(a,b)=>Math.round((pdate(b)-pdate(a))/864e5);
+const addDays=(s,n)=>{const d=pdate(s);d.setDate(d.getDate()+n);return ymd(d)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const P=v=>{if(typeof v==='number')return isFinite(v)?v:0;let s=String(v??'').trim().replace(/\s|₺|TL/gi,'');
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  const n=parseFloat(s);return isFinite(n)?n:0};
+const r2=n=>Math.round(n*100)/100;
+const cmp=(a,b)=>String(a||'').localeCompare(String(b||''),'tr');
+const ini=s=>String(s||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toLocaleUpperCase('tr');
+const UNITS=['dal','bağ','demet','kutu','adet','saksı','kova','kg'];
+const CATS=['Kesme çiçek','Yeşillik','Saksı','Malzeme','Diğer'];
+const METHODS=['Nakit','Havale/EFT','Kredi kartı','Çek/Senet'];
+
+/* ---------- state ---------- */
+const S={customers:{},products:{},suppliers:{},reminders:{},users:{},days:{},pdays:{}};
+let D={sales:[],payments:[],purchases:[],spayments:[],moves:[]};
+let B={},SB={},ST={},LAST={},FREQ={},db=null,auth=null,ready=false,ME='',ROLE='';
+const isP=()=>ROLE==='patron';
+const ROLES={patron:'Patron',satis:'Satış elemanı',sofor:'Şoför'};
+const done=s=>s.status!=='order';
+/* Hareketler haftalık belgelerde durur: her kişi kendi belgesine yazar (hafta__kişi).
+   Alım ve tedarikçi ödemeleri sadece patronun görebildiği ayrı belgelerde (pdays). */
+const KINDS=['sales','payments','moves','deliveries'],PKINDS=['purchases','spayments'];
+
+function derive(){
+  D={sales:[],payments:[],purchases:[],spayments:[],moves:[]};const DEL={};
+  const eat=(col,kinds)=>{for(const doc in S[col]){const d=S[col][doc];for(const k of kinds){const m=d[k];if(!m)continue;for(const id in m){const r=m[id];if(!r||typeof r!=='object')continue;
+    if(k==='deliveries'){const o=DEL[r.oid];if(!o||(r.ts||0)>(o.ts||0))DEL[r.oid]={...r,id,_doc:doc,_col:col};continue}
+    D[k].push({...r,id,_doc:doc,_col:col})}}}};
+  eat('days',KINDS);eat('pdays',PKINDS);
+  for(const s of D.sales){const x=DEL[s.id];if(s.status==='order'&&x){s.status='done';s.date=x.date;s.paid=r2(P(s.paid)+P(x.paid));if(P(x.paid))s.method=x.method||s.method;s.deliveredBy=x.by||'';s._del=x}}
+  for(const k in D)D[k].sort((a,b)=>cmp(a.date,b.date)||(a.ts||0)-(b.ts||0));
+  B={};SB={};ST={};LAST={};FREQ={};
+  for(const id in S.customers)B[id]=P(S.customers[id].opening);
+  for(const id in S.suppliers)SB[id]=P(S.suppliers[id].opening);
+  for(const id in S.products)ST[id]=0;
+  for(const s of D.sales){if(!done(s))continue;B[s.cid]=(B[s.cid]||0)+P(s.total)-P(s.paid);if(!LAST[s.cid]||LAST[s.cid]<s.date)LAST[s.cid]=s.date;for(const i of s.items||[]){ST[i.pid]=(ST[i.pid]||0)-P(i.qty);FREQ[i.pid]=(FREQ[i.pid]||0)+1}}
+  for(const p of D.payments)B[p.cid]=(B[p.cid]||0)-P(p.amount);
+  for(const p of D.purchases){SB[p.sid]=(SB[p.sid]||0)+P(p.total)-P(p.paid);for(const i of p.items||[])ST[i.pid]=(ST[i.pid]||0)+P(i.qty)}
+  for(const p of D.spayments)SB[p.sid]=(SB[p.sid]||0)-P(p.amount);
+  for(const m of D.moves)ST[m.pid]=(ST[m.pid]||0)+P(m.qty);
+  for(const k in B)B[k]=r2(B[k]);for(const k in SB)SB[k]=r2(SB[k]);for(const k in ST)ST[k]=r2(ST[k]);
+}
+function oldestUnpaid(cid){
+  const c=S.customers[cid]||{};const debts=[];let cr=0;
+  const op=P(c.opening);if(op>0)debts.push({d:c.since||'2000-01-01',a:op});else cr-=op;
+  for(const s of D.sales)if(s.cid===cid&&done(s)){const a=P(s.total)-P(s.paid);if(a>0)debts.push({d:s.date,a});else cr-=a}
+  for(const p of D.payments)if(p.cid===cid)cr+=P(p.amount);
+  debts.sort((a,b)=>cmp(a.d,b.d));
+  for(const x of debts){if(cr>=x.a-0.005){cr-=x.a;continue}return x.d}
+  return null;
+}
+function overdue(cid){
+  if((B[cid]||0)<=0.009)return 0;
+  const o=oldestUnpaid(cid);if(!o)return 0;
+  const v=P((S.customers[cid]||{}).vade||30);
+  return Math.max(0,dd(o,today())-v);
+}
+function ledger(cid){
+  const c=S.customers[cid]||{};const rows=[];
+  if(P(c.opening))rows.push({date:c.since||'',o:0,kind:'open',desc:'Devir bakiyesi (defterden)',debit:Math.max(0,P(c.opening)),credit:Math.max(0,-P(c.opening))});
+  for(const s of D.sales)if(s.cid===cid&&done(s)){rows.push({date:s.date,ts:s.ts,o:1,kind:'sale',ref:s,desc:(s.items||[]).map(i=>num(i.qty)+' '+i.unit+' '+i.name).join(', ')||'Satış',debit:P(s.total),credit:0});if(P(s.paid)>0)rows.push({date:s.date,ts:s.ts,o:2,kind:'sale',ref:s,desc:'Satışta ödendi · '+(s.method||'Nakit'),debit:0,credit:P(s.paid)})}
+  for(const p of D.payments)if(p.cid===cid)rows.push({date:p.date,ts:p.ts,o:3,kind:'pay',ref:p,desc:'Tahsilat · '+(p.method||'')+(p.note?' · '+p.note:''),debit:0,credit:P(p.amount)});
+  rows.sort((a,b)=>cmp(a.date,b.date)||(a.ts||0)-(b.ts||0)||a.o-b.o);
+  let bal=0;for(const r of rows){bal=r2(bal+r.debit-r.credit);r.bal=bal}
+  return rows;
+}
+function sledger(sid){
+  const c=S.suppliers[sid]||{};const rows=[];
+  if(P(c.opening))rows.push({date:c.since||'',o:0,kind:'open',desc:'Devir bakiyesi',debit:Math.max(0,P(c.opening)),credit:Math.max(0,-P(c.opening))});
+  for(const s of D.purchases)if(s.sid===sid){rows.push({date:s.date,ts:s.ts,o:1,kind:'pur',ref:s,desc:(s.items||[]).map(i=>num(i.qty)+' '+i.unit+' '+i.name).join(', ')||'Alım',debit:P(s.total),credit:0});if(P(s.paid)>0)rows.push({date:s.date,ts:s.ts,o:2,kind:'pur',ref:s,desc:'Alımda ödendi · '+(s.method||'Nakit'),debit:0,credit:P(s.paid)})}
+  for(const p of D.spayments)if(p.sid===sid)rows.push({date:p.date,ts:p.ts,o:3,kind:'spay',ref:p,desc:'Ödeme · '+(p.method||'')+(p.note?' · '+p.note:''),debit:0,credit:P(p.amount)});
+  rows.sort((a,b)=>cmp(a.date,b.date)||(a.ts||0)-(b.ts||0)||a.o-b.o);
+  let bal=0;for(const r of rows){bal=r2(bal+r.debit-r.credit);r.bal=bal}
+  return rows;
+}
+const custs=()=>Object.values(S.customers).sort((a,b)=>cmp(a.name,b.name));
+const prods=()=>Object.values(S.products).sort((a,b)=>cmp(a.name,b.name));
+const sups=()=>Object.values(S.suppliers).sort((a,b)=>cmp(a.name,b.name));
+const cname=id=>(S.customers[id]||{}).name||'(silinmiş müşteri)';
+const sname=id=>(S.suppliers[id]||{}).name||'(silinmiş tedarikçi)';
+
+/* ---------- special days ---------- */
+function nthSunday(y,m,n){const d=new Date(y,m,1);const add=(7-d.getDay())%7;d.setDate(1+add+(n-1)*7);return ymd(d)}
+function specialDays(){
+  const t=today();const y=+t.slice(0,4);const out=[];
+  for(const yy of [y,y+1]){
+    out.push(['Yılbaşı',yy+'-12-31'],['Sevgililer Günü',yy+'-02-14'],['Kadınlar Günü',yy+'-03-08'],['Anneler Günü',nthSunday(yy,4,2)],['Babalar Günü',nthSunday(yy,5,3)],['Öğretmenler Günü',yy+'-11-24'],['Mezuniyet sezonu',yy+'-06-10']);
+  }
+  return out.filter(x=>x[1]>=t).sort((a,b)=>cmp(a[1],b[1])).slice(0,5).map(([n,d])=>({n,d,left:dd(t,d)}));
+}
+
+/* ---------- db writes ---------- */
+function errMsg(e){const c=e&&e.code;
+  if(c==='permission-denied')return 'Bu işlem için yetkiniz yok.';
+  if(c==='resource-exhausted')return 'Günlük ücretsiz kullanım sınırı doldu; yarın düzelir.';
+  if(c==='unauthenticated')return 'Oturum kapandı. Yeniden giriş yapın.';
+  return 'Kaydedilemedi, tekrar deneyin.'}
+/* İnternet yoksa kayıt telefonda bekler ve bağlantı gelince gönderilir: arayüzü bekletme. */
+function wr(p){return new Promise((res,rej)=>{let t=setTimeout(()=>{t=0;res('queued')},2500);
+  p.then(()=>{if(t){clearTimeout(t);res('ok')}},e=>{if(t){clearTimeout(t);rej(e)}else{console.error(e);toast(errMsg(e))}})})}
+async function run(p,ok){try{const r=await p;if(ok)toast(r==='queued'&&!navigator.onLine?ok+' (internet gelince gönderilecek)':ok);return true}catch(e){console.error(e);toast(errMsg(e));return false}}
+function needDb(){if(!db||!ME){toast('Giriş yapılmadı: kayıt yapılamıyor.');return false}return true}
+const putDoc=(col,id,data)=>wr(db.collection(col).doc(id).set(data));
+const delDoc=(col,id)=>wr(db.collection(col).doc(id).delete());
+const wk=s=>{const d=pdate(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const colOf=k=>PKINDS.includes(k)?'pdays':'days';
+const ownerOf=r=>r&&r._doc?r._doc.split('__')[1]:ME;
+const docOf=(date,owner)=>wk(date)+'__'+(owner||ME);
+function putRec(kind,id,rec,owner){return wr(db.collection(colOf(kind)).doc(docOf(rec.date,owner)).set({[kind]:{[id]:rec}},{merge:true}))}
+function delRec(kind,r){return wr(db.collection(r._col||colOf(kind)).doc(r._doc).update(new firebase.firestore.FieldPath(kind,r.id),firebase.firestore.FieldValue.delete()))}
+/* Var olan kaydı değiştir: aynı belgedeyse yerinde değiştir, tarih başka haftaya geçtiyse taşı. */
+async function saveEdit(kind,old,rec){
+  const owner=ownerOf(old),nd=docOf(rec.date,owner);
+  if(old._del)await run(delRec('deliveries',old._del));
+  if(nd===old._doc)return run(wr(db.collection(old._col||colOf(kind)).doc(nd).update(new firebase.firestore.FieldPath(kind,old.id),rec)));
+  if(!await run(putRec(kind,old.id,rec,owner)))return false;
+  return run(delRec(kind,old));
+}
+const clean=o=>{const x={...o};for(const k of ['id','_day','_doc','_col','_del'])delete x[k];return x};
+const stamp=o=>ME?{...o,by:ME}:o;
+const uname=id=>(S.users[id]||{}).name||'';
+
+/* ---------- ui helpers ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+function ask(msg,yes='Evet, sil'){return new Promise(res=>{$('#dlgM').textContent=msg;$('#dlgY').textContent=yes;const d=$('#dlg');d.hidden=false;const fin=v=>{d.hidden=true;$('#dlgY').onclick=$('#dlgN').onclick=null;res(v)};$('#dlgY').onclick=()=>fin(true);$('#dlgN').onclick=()=>fin(false)})}
+const stack=[];
+function pushSheet(s){stack.push(s);showTop()}
+function popSheet(){stack.pop();showTop()}
+function closeAll(){stack.length=0;showTop()}
+function showTop(keep){
+  const s=stack[stack.length-1],sh=$('#sh'),b=$('#shB');
+  if(!s){sh.hidden=true;document.body.classList.remove('lock');return}
+  const y=keep?b.scrollTop:0;sh.hidden=false;document.body.classList.add('lock');
+  $('#shT').textContent=s.title();$('#shBack').style.visibility=stack.length>1?'visible':'hidden';
+  b.innerHTML='';s.render(b);b.scrollTop=y;
+  if(!keep&&!s.detail){const f=b.querySelector('[autofocus]');if(f&&matchMedia('(min-width:760px)').matches)f.focus()}
+}
+$('#shX').onclick=closeAll;$('#shS').onclick=closeAll;$('#shBack').onclick=popSheet;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stack.length&&$('#dlg').hidden)popSheet()});
+const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
+function waNum(ph){let d=String(ph||'').replace(/\D/g,'');if(!d)return '';if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='90'+d.slice(1);else if(d.length===10&&d[0]==='5')d='90'+d;return d}
+const waLink=(ph,txt)=>{const n=waNum(ph);return n?'https://wa.me/'+n+'?text='+encodeURIComponent(txt):''};
+const balTxt=v=>v>0.009?`<span class="neg">${tl(v)}</span>`:v<-0.009?`<span class="pos">${tl(-v)} alacaklı</span>`:'<span class="pos">Borcu yok</span>';
+
+/* ---------- forms ---------- */
+function customerForm(id,after){
+  const c=id?{...S.customers[id]}:{vade:30,since:today()};
+  pushSheet({title:()=>id?'Müşteriyi düzenle':'Yeni müşteri',render(b){
+    b.innerHTML=`<form id="fm">
+<label class="f"><span>Dükkan / müşteri adı *</span><input name="name" required autofocus value="${esc(c.name)}" placeholder="Örn: Lale Çiçekçilik"></label>
+<div class="g2"><label class="f"><span>Yetkili kişi</span><input name="person" value="${esc(c.person)}"></label>
+<label class="f"><span>Telefon</span><input name="phone" type="tel" inputmode="tel" value="${esc(c.phone)}" placeholder="05xx xxx xx xx"></label></div>
+<div class="g2"><label class="f"><span>Bölge / semt</span><input name="district" list="dl" value="${esc(c.district)}"></label>
+${isP()?`<label class="f"><span>Ödeme vadesi (gün)</span><input name="vade" type="number" inputmode="numeric" value="${esc(c.vade??30)}"></label>`:'<span></span>'}</div>
+<datalist id="dl">${[...new Set(custs().map(x=>x.district).filter(Boolean))].map(d=>opt(d,d)).join('')}</datalist>
+<label class="f"><span>Adres</span><input name="address" value="${esc(c.address)}"></label>
+${isP()?`<div class="g2"><label class="f"><span>Kredi limiti (₺, boş = yok)</span><input name="limit" type="text" inputmode="decimal" autocomplete="off" value="${esc(c.limit)}"></label>
+<label class="f"><span>Defterdeki devir borcu (₺)</span><input name="opening" type="text" inputmode="decimal" autocomplete="off" value="${esc(c.opening)}" placeholder="0"></label></div>
+<label class="f"><span>Devir tarihi</span><input name="since" type="date" value="${esc(c.since||today())}"></label>`:''}
+<label class="f"><span>Not</span><textarea name="note" placeholder="Örn: Cuma günleri teslim, kırmızı gülü çok alır">${esc(c.note)}</textarea></label>
+<div class="row"><button class="btn" style="flex:1">Kaydet</button>${id&&isP()?'<button type="button" class="btn dn" id="del">Sil</button>':''}</div></form>`;
+    b.querySelector('#fm').onsubmit=async e=>{e.preventDefault();if(!needDb())return;const f=Object.fromEntries(new FormData(e.target));
+      const nid=id||uid();const rec={...clean(c),name:f.name.trim(),person:f.person.trim(),phone:f.phone.trim(),district:f.district.trim(),address:f.address.trim(),note:f.note.trim(),ts:c.ts||Date.now()};
+      if(isP())Object.assign(rec,{vade:P(f.vade)||30,limit:f.limit===''?'':P(f.limit),opening:P(f.opening),since:f.since||today()});
+      else if(!id)Object.assign(rec,{vade:30,limit:'',opening:0,since:today(),by:ME});
+      if(await run(putDoc('customers',nid,rec),'Müşteri kaydedildi')){if(!S.customers[nid])S.customers[nid]={...rec,id:nid};derive();popSheet();after&&after(nid)}};
+    const del=b.querySelector('#del');if(del)del.onclick=async()=>{const has=D.sales.some(s=>s.cid===id)||D.payments.some(p=>p.cid===id);if(await ask(has?'Bu müşterinin hareketleri var. Müşteri kartı silinirse hareketler "silinmiş müşteri" olarak kalır. Yine de silinsin mi?':'Müşteri silinsin mi?')){if(await run(delDoc('customers',id),'Silindi'))closeAll()}};
+  }});
+}
+function productForm(id,after){
+  const p=id?{...S.products[id]}:{unit:'bağ',cat:'Kesme çiçek'};
+  pushSheet({title:()=>id?'Ürünü düzenle':'Yeni ürün',render(b){
+    b.innerHTML=`<form id="fm">
+<label class="f"><span>Ürün adı *</span><input name="name" required autofocus value="${esc(p.name)}" placeholder="Örn: Gül kırmızı 60 cm"></label>
+<div class="g2"><label class="f"><span>Kategori</span><select name="cat">${CATS.map(x=>opt(x,x,x===p.cat)).join('')}</select></label>
+<label class="f"><span>Birim</span><select name="unit">${UNITS.map(x=>opt(x,x,x===p.unit)).join('')}</select></label></div>
+<div class="g2"><label class="f"><span>Satış fiyatı (₺)</span><input name="sell" type="text" inputmode="decimal" autocomplete="off" value="${esc(p.sell)}"></label>
+<label class="f"><span>Alış fiyatı (₺)</span><input name="buy" type="text" inputmode="decimal" autocomplete="off" value="${esc(p.buy)}"></label></div>
+<div class="g2"><label class="f"><span>Kritik stok seviyesi</span><input name="min" type="text" inputmode="decimal" autocomplete="off" value="${esc(p.min)}"></label>
+${id?'<span></span>':'<label class="f"><span>Şu anki stok</span><input name="stock" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>'}</div>
+<div class="row"><button class="btn" style="flex:1">Kaydet</button>${id?'<button type="button" class="btn dn" id="del">Sil</button>':''}</div></form>`;
+    b.querySelector('#fm').onsubmit=async e=>{e.preventDefault();if(!needDb())return;const f=Object.fromEntries(new FormData(e.target));const nid=id||uid();
+      const rec={...clean(p),name:f.name.trim(),cat:f.cat,unit:f.unit,sell:P(f.sell),buy:P(f.buy),min:P(f.min),ts:p.ts||Date.now()};
+      if(!await run(putDoc('products',nid,rec),'Ürün kaydedildi'))return;
+      if(!id&&P(f.stock))await run(putRec('moves',uid(),stamp({pid:nid,qty:P(f.stock),type:'İlk stok',date:today(),ts:Date.now()})));
+      if(!S.products[nid])S.products[nid]={...rec,id:nid};derive();popSheet();after&&after(nid)};
+    const del=b.querySelector('#del');if(del)del.onclick=async()=>{if(await ask('Ürün silinsin mi? Geçmiş satışlarda adı kalır.')){if(await run(delDoc('products',id),'Silindi'))closeAll()}};
+  }});
+}
+function supplierForm(id,after){
+  const p=id?{...S.suppliers[id]}:{since:today()};
+  pushSheet({title:()=>id?'Tedarikçiyi düzenle':'Yeni tedarikçi',render(b){
+    b.innerHTML=`<form id="fm"><label class="f"><span>Tedarikçi adı *</span><input name="name" required autofocus value="${esc(p.name)}" placeholder="Örn: Antalya serası / mezat"></label>
+<label class="f"><span>Telefon</span><input name="phone" type="tel" value="${esc(p.phone)}"></label>
+<div class="g2"><label class="f"><span>Devir borcum (₺)</span><input name="opening" type="text" inputmode="decimal" autocomplete="off" value="${esc(p.opening)}"></label>
+<label class="f"><span>Devir tarihi</span><input name="since" type="date" value="${esc(p.since||today())}"></label></div>
+<label class="f"><span>Not</span><textarea name="note">${esc(p.note)}</textarea></label>
+<div class="row"><button class="btn" style="flex:1">Kaydet</button>${id?'<button type="button" class="btn dn" id="del">Sil</button>':''}</div></form>`;
+    b.querySelector('#fm').onsubmit=async e=>{e.preventDefault();if(!needDb())return;const f=Object.fromEntries(new FormData(e.target));
+      const nid=id||uid();const rec={...clean(p),name:f.name.trim(),phone:f.phone.trim(),opening:P(f.opening),since:f.since||today(),note:f.note.trim(),ts:p.ts||Date.now()};
+      if(await run(putDoc('suppliers',nid,rec),'Tedarikçi kaydedildi')){if(!S.suppliers[nid])S.suppliers[nid]={...rec,id:nid};derive();popSheet();after&&after(nid)}};
+    const del=b.querySelector('#del');if(del)del.onclick=async()=>{if(await ask('Tedarikçi silinsin mi?')){if(await run(delDoc('suppliers',id),'Silindi'))closeAll()}};
+  }});
+}
+
+/* sale / purchase editor (state survives re-render) */
+function lastPrice(cid,pid){for(let i=D.sales.length-1;i>=0;i--){const s=D.sales[i];if(s.cid!==cid)continue;const it=(s.items||[]).find(x=>x.pid===pid);if(it)return P(it.price)}return null}
+function tradeForm(mode,preset={},existing){
+  const buy=mode==='buy';
+  const st=existing?{...existing,items:(existing.items||[]).map(x=>({...x}))}:{cid:preset.cid||'',sid:preset.sid||'',date:today(),status:preset.status||'done',paid:'',method:'Nakit',note:'',items:[]};
+  let q='';
+  pushSheet({title:()=>buy?'Tedarikçiden alım':(existing?(existing.status==='order'?'Siparişi düzenle':'Satışı düzenle'):'Yeni satış'),render(b){
+    const who=buy?`<label class="f"><span>Tedarikçi *</span><div class="row" style="flex-wrap:nowrap"><select id="who"><option value="">Seçin…</option>${sups().map(c=>opt(c.id,c.name,c.id===st.sid)).join('')}</select><button type="button" class="btn gh sm" id="nw">+ Yeni</button></div></label>`
+      :`<label class="f"><span>Müşteri (çiçekçi) *</span><div class="row" style="flex-wrap:nowrap"><select id="who"><option value="">Seçin…</option>${custs().map(c=>opt(c.id,c.name+(c.district?' · '+c.district:''),c.id===st.cid)).join('')}</select><button type="button" class="btn gh sm" id="nw">+ Yeni</button></div></label>`;
+    b.innerHTML=`${who}<div id="info"></div>
+<div class="g2"><label class="f"><span>${buy?'Alım':'Satış / teslim'} tarihi</span><input type="date" id="dt" value="${esc(st.date)}"></label>
+${buy?'<span></span>':`<label class="f"><span>Durum</span><select id="stt">${opt('done','Teslim edildi',st.status!=='order')}${opt('order','Ön sipariş (teslim bekliyor)',st.status==='order')}</select></label>`}</div>
+<label class="f" style="margin-bottom:0"><span>Ürün ekle — dokun, sepete girsin</span><input id="ps" placeholder="Ürün ara…" value="${esc(q)}"></label>
+<div class="pchips" id="pc"></div>
+<div class="lh"><span>Ürün</span><span>Miktar</span><span>Birim ₺</span><span></span></div>
+<div id="lines"></div>
+<div class="tot"><span>Toplam</span><b id="tot">₺0</b></div>
+<div class="g2"><label class="f"><span>Şimdi ödenen (₺)</span><input id="pd" type="text" inputmode="decimal" autocomplete="off" value="${esc(st.paid)}" placeholder="0 = tamamı veresiye"></label>
+<label class="f"><span>Ödeme şekli</span><select id="mt">${METHODS.map(m=>opt(m,m,m===st.method)).join('')}</select></label></div>
+<div class="row" style="margin:-4px 0 12px"><button type="button" class="chip" id="all">Tamamı ödendi</button><button type="button" class="chip" id="none">Hepsi veresiye</button></div>
+<label class="f"><span>Not</span><input id="nt" value="${esc(st.note)}" placeholder="İsteğe bağlı"></label>
+<div id="wr"></div>
+<button class="btn ${buy?'':'pk'}" id="sv" style="width:100%">${buy?'Alımı kaydet':(st.status==='order'?'Siparişi kaydet':'Satışı kaydet')}</button>`;
+    const total=()=>r2(st.items.reduce((a,i)=>a+P(i.qty)*P(i.price),0));
+    const info=()=>{const el=b.querySelector('#info');if(buy){el.innerHTML=st.sid?`<p class="s" style="margin:-6px 0 10px;color:var(--mute)">Bu tedarikçiye borcunuz: <b>${tl(SB[st.sid]||0)}</b></p>`:'';return}
+      if(!st.cid){el.innerHTML='';return}const c=S.customers[st.cid]||{};const od=overdue(st.cid);
+      el.innerHTML=`<p style="margin:-6px 0 10px;color:var(--mute);font-size:14px">Mevcut bakiye: <b>${balTxt(B[st.cid]||0)}</b>${od?` · <span class="tag p">${od} gün gecikmiş</span>`:''}${c.note?`<br>Not: ${esc(c.note)}`:''}</p>`};
+    const warn=()=>{const w=[];const t=total();
+      if(!buy&&st.cid){const c=S.customers[st.cid]||{};if(c.limit!==''&&c.limit!=null&&P(c.limit)>0){const after=(B[st.cid]||0)+t-P(st.paid);if(after>P(c.limit))w.push(`Kredi limiti (${tl(c.limit)}) aşılıyor: satış sonrası bakiye ${tl(after)}.`)}}
+      if(!buy&&st.status!=='order')for(const i of st.items){const s=ST[i.pid]||0;if(P(i.qty)>s)w.push(`${i.name}: stokta ${num(s)} ${i.unit} görünüyor.`)}
+      b.querySelector('#wr').innerHTML=w.length?`<div class="warnbox">${w.map(esc).join('<br>')}</div>`:''};
+    const totals=()=>{b.querySelector('#tot').textContent=tl(total());b.querySelectorAll('[data-lt]').forEach(el=>{const i=st.items[+el.dataset.lt];el.textContent=tl(P(i.qty)*P(i.price))});warn()};
+    const chips=()=>{const ql=q.toLocaleLowerCase('tr');let ps=prods().filter(p=>!ql||p.name.toLocaleLowerCase('tr').includes(ql));ps.sort((a,b)=>(FREQ[b.id]||0)-(FREQ[a.id]||0)||cmp(a.name,b.name));
+      b.querySelector('#pc').innerHTML=ps.length?ps.map(p=>`<button type="button" data-p="${esc(p.id)}">${esc(p.name)}<small>${buy?'alış '+tl(p.buy):tl(p.sell)} · stok ${num(ST[p.id]||0)} ${esc(p.unit)}</small></button>`).join(''):`<span class="empty" style="padding:6px">Ürün bulunamadı.</span>${isP()?'<button type="button" id="np" class="btn gh sm">+ Yeni ürün ekle</button>':''}`;
+      const np=b.querySelector('#np');if(np)np.onclick=()=>productForm(null,pid=>{addLine(pid)})};
+    const addLine=pid=>{const p=S.products[pid];if(!p)return;const ex=st.items.find(i=>i.pid===pid);if(ex)ex.qty=P(ex.qty)+1;else{let price=buy?P(p.buy):P(p.sell);if(!buy&&st.cid){const lp=lastPrice(st.cid,pid);if(lp!=null)price=lp}st.items.push({pid,name:p.name,unit:p.unit,qty:1,price,cost:P(p.buy)})}};
+    const lines=()=>{const el=b.querySelector('#lines');el.innerHTML=st.items.length?st.items.map((i,k)=>`<div class="ln"><span class="nm">${esc(i.name)}<small>${esc(i.unit)} · <span data-lt="${k}"></span></small></span><input type="text" inputmode="decimal" autocomplete="off" data-q="${k}" value="${esc(i.qty)}" aria-label="Miktar"><input type="text" inputmode="decimal" autocomplete="off" data-pr="${k}" value="${esc(i.price)}" aria-label="Birim fiyat"${isP()?'':' readonly title="Fiyatı sadece patron değiştirir"'}><button type="button" class="x" data-x="${k}" aria-label="Kaldır">✕</button></div>`).join(''):'<p class="empty">Sepet boş. Yukarıdan ürüne dokunun.</p>';totals()};
+    chips();lines();info();
+    b.querySelector('#pc').onclick=e=>{const t=e.target.closest('[data-p]');if(!t)return;addLine(t.dataset.p);lines()};
+    b.querySelector('#ps').oninput=e=>{q=e.target.value;chips()};
+    b.querySelector('#lines').oninput=e=>{const t=e.target;if(t.dataset.q!=null)st.items[+t.dataset.q].qty=t.value;if(t.dataset.pr!=null)st.items[+t.dataset.pr].price=t.value;totals()};
+    b.querySelector('#lines').onclick=e=>{const t=e.target.closest('[data-x]');if(!t)return;st.items.splice(+t.dataset.x,1);lines()};
+    b.querySelector('#who').onchange=e=>{if(buy)st.sid=e.target.value;else{st.cid=e.target.value;for(const i of st.items){const lp=lastPrice(st.cid,i.pid);if(lp!=null)i.price=lp}lines()}info();warn()};
+    b.querySelector('#nw').onclick=()=>buy?supplierForm(null,nid=>{st.sid=nid}):customerForm(null,nid=>{st.cid=nid});
+    b.querySelector('#dt').onchange=e=>st.date=e.target.value;
+    const stt=b.querySelector('#stt');if(stt)stt.onchange=e=>{st.status=e.target.value;b.querySelector('#sv').textContent=st.status==='order'?'Siparişi kaydet':'Satışı kaydet';warn()};
+    b.querySelector('#pd').oninput=e=>{st.paid=e.target.value;warn()};
+    b.querySelector('#mt').onchange=e=>st.method=e.target.value;
+    b.querySelector('#nt').oninput=e=>st.note=e.target.value;
+    b.querySelector('#all').onclick=()=>{st.paid=String(total());b.querySelector('#pd').value=st.paid;warn()};
+    b.querySelector('#none').onclick=()=>{st.paid='';b.querySelector('#pd').value='';warn()};
+    b.querySelector('#sv').onclick=async e=>{
+      if(!needDb())return;
+      if(buy?!st.sid:!st.cid)return toast(buy?'Tedarikçi seçin':'Müşteri seçin');
+      const items=st.items.filter(i=>P(i.qty)>0).map(i=>({pid:i.pid,name:i.name,unit:i.unit,qty:P(i.qty),price:P(i.price),cost:P(i.cost)}));
+      if(!items.length)return toast('En az bir ürün ekleyin');
+      if(!st.date)return toast('Tarih seçin');
+      const tot=r2(items.reduce((a,i)=>a+i.qty*i.price,0));const paid=Math.min(P(st.paid),tot);
+      e.target.disabled=true;
+      const id=existing?existing.id:uid();
+      const rec=buy?stamp({sid:st.sid,date:st.date,items,total:tot,paid,method:st.method,note:st.note.trim(),ts:Date.now()})
+        :{cid:st.cid,date:st.date,status:st.status,items,total:tot,paid,method:st.method,note:st.note.trim(),ts:existing?existing.ts||Date.now():Date.now()};
+      if(!buy){if(existing&&existing.by)rec.by=existing.by;else if(ME)rec.by=ME;if(existing&&ME)rec.editedBy=ME;if(existing&&existing.deliveredBy)rec.deliveredBy=existing.deliveredBy}
+      const msg=buy?'Alım kaydedildi':existing?'Değişiklik kaydedildi':st.status==='order'?'Ön sipariş kaydedildi':'Satış kaydedildi';
+      let ok=existing?await saveEdit('sales',existing,rec):await run(putRec(buy?'purchases':'sales',id,rec));
+      if(ok)toast(msg);
+      if(ok&&buy){for(const i of items){const p=S.products[i.pid];if(p&&P(p.buy)!==i.price)await run(putDoc('products',i.pid,{...clean(p),buy:i.price}))}}
+      e.target.disabled=false;
+      if(ok){popSheet();if(!buy&&!existing)receipt({...rec,id})}
+    };
+  }});
+}
+function receiptText(s){const c=S.customers[s.cid]||{};return `${c.name||''} – ${fdate(s.date)}${s.status==='order'?' (ön sipariş)':''}\n`+(s.items||[]).map(i=>`• ${num(i.qty)} ${i.unit} ${i.name} x ${tl(i.price)} = ${tl(i.qty*i.price)}`).join('\n')+`\nToplam: ${tl(s.total)}`+(P(s.paid)?`\nÖdenen: ${tl(s.paid)}`:'')+(s.status!=='order'?`\nGüncel bakiye: ${tl(B[s.cid]||0)}`:'')}
+function receipt(s){
+  pushSheet({detail:true,title:()=>s.status==='order'?'Sipariş kaydedildi':'Satış kaydedildi',render(b){
+    const c=S.customers[s.cid]||{};const t=receiptText(s);const wa=waLink(c.phone,t);
+    b.innerHTML=`<div class="bal"><small style="color:var(--mute)">${esc(c.name)}</small><div class="big">${tl(s.total)}</div><span style="color:var(--mute)">Müşterinin güncel bakiyesi: <b>${balTxt(B[s.cid]||0)}</b></span></div>
+<pre style="white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font:14px/1.5 Figtree,sans-serif">${esc(t)}</pre>
+<div class="row">${wa?`<a class="btn" style="flex:1;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp ile fiş gönder</a>`:''}<button class="btn gh" id="cp" style="flex:1">Fişi kopyala</button></div>
+<div class="row" style="margin-top:8px"><button class="btn pk" id="again" style="flex:1">Yeni satış</button><button class="btn gh" id="ok" style="flex:1">Tamam</button></div>`;
+    b.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(t);toast('Kopyalandı')}catch{toast('Kopyalanamadı')}};
+    b.querySelector('#ok').onclick=popSheet;b.querySelector('#again').onclick=()=>{popSheet();tradeForm('sell')};
+  }});
+}
+function payForm(kind,preset){
+  const sup=kind==='sup';const st={who:preset||'',date:today(),amount:'',method:'Nakit',note:''};
+  pushSheet({title:()=>sup?'Tedarikçiye ödeme':'Tahsilat al',render(b){
+    const list=sup?sups():custs();const bal=id=>sup?SB[id]||0:B[id]||0;
+    b.innerHTML=`<label class="f"><span>${sup?'Tedarikçi':'Müşteri'} *</span><select id="w"><option value="">Seçin…</option>${list.map(c=>opt(c.id,c.name+' · '+tl(bal(c.id)),c.id===st.who)).join('')}</select></label>
+<div id="bi"></div>
+<div class="g2"><label class="f"><span>Tutar (₺) *</span><input id="am" type="text" inputmode="decimal" autocomplete="off" value="${esc(st.amount)}" autofocus></label>
+<label class="f"><span>Tarih</span><input id="dt" type="date" value="${esc(st.date)}"></label></div>
+<label class="f"><span>Ödeme şekli</span><select id="mt">${METHODS.map(m=>opt(m,m,m===st.method)).join('')}</select></label>
+<label class="f"><span>Not</span><input id="nt" value="${esc(st.note)}" placeholder="Örn: çek no, vade"></label>
+<button class="btn" id="sv" style="width:100%">Kaydet</button>`;
+    const bi=()=>{const v=st.who?bal(st.who):0;b.querySelector('#bi').innerHTML=st.who?`<div class="row" style="margin:-4px 0 12px"><span style="color:var(--mute)">${sup?'Borcunuz':'Bakiye'}: <b>${balTxt(v)}</b></span>${v>0?`<button class="chip" id="full">Tamamını gir</button>`:''}</div>`:'';const f=b.querySelector('#full');if(f)f.onclick=()=>{st.amount=String(v);b.querySelector('#am').value=st.amount}};
+    bi();
+    b.querySelector('#w').onchange=e=>{st.who=e.target.value;bi()};
+    b.querySelector('#am').oninput=e=>st.amount=e.target.value;b.querySelector('#dt').onchange=e=>st.date=e.target.value;b.querySelector('#mt').onchange=e=>st.method=e.target.value;b.querySelector('#nt').oninput=e=>st.note=e.target.value;
+    b.querySelector('#sv').onclick=async e=>{if(!needDb())return;if(!st.who)return toast('Seçim yapın');const a=P(st.amount);if(a<=0)return toast('Tutar girin');e.target.disabled=true;
+      const rec=stamp({[sup?'sid':'cid']:st.who,date:st.date||today(),amount:a,method:st.method,note:st.note.trim(),ts:Date.now()});
+      const ok=await run(putRec(sup?'spayments':'payments',uid(),rec),sup?'Ödeme kaydedildi':'Tahsilat kaydedildi');e.target.disabled=false;if(ok)popSheet()};
+  }});
+}
+function moveForm(pid,type){
+  const p=S.products[pid];const cnt=type==='Sayım';
+  pushSheet({title:()=>cnt?'Stok sayımı':'Fire kaydı',render(b){
+    b.innerHTML=`<p style="margin-top:0"><b>${esc(p.name)}</b><br><span style="color:var(--mute)">Sistemdeki stok: ${num(ST[pid]||0)} ${esc(p.unit)}</span></p>
+<form id="fm"><label class="f"><span>${cnt?'Sayılan gerçek miktar':'Fire miktarı ('+esc(p.unit)+')'} *</span><input name="q" type="text" inputmode="decimal" autocomplete="off" required autofocus></label>
+${cnt?'':`<label class="f"><span>Sebep</span><select name="r">${['Solma','Kırılma / ezilme','Hastalık','Müşteri iadesi','Diğer'].map(x=>opt(x,x)).join('')}</select></label>`}
+<label class="f"><span>Tarih</span><input name="d" type="date" value="${today()}"></label>
+<button class="btn ${cnt?'':'pk'}" style="width:100%">Kaydet</button></form>`;
+    b.querySelector('#fm').onsubmit=async e=>{e.preventDefault();if(!needDb())return;const f=Object.fromEntries(new FormData(e.target));const q=P(f.q);
+      const qty=cnt?r2(q-(ST[pid]||0)):-Math.abs(q);if(!qty)return popSheet();
+      const rec=stamp({pid,qty,type:cnt?'Sayım':'Fire',reason:f.r||'',date:f.d||today(),cost:P(p.buy),ts:Date.now()});
+      if(await run(putRec('moves',uid(),rec),cnt?'Stok güncellendi':'Fire kaydedildi'))popSheet()};
+  }});
+}
+function reminderForm(cid){
+  pushSheet({title:()=>'Hatırlatma ekle',render(b){
+    b.innerHTML=`<form id="fm"><label class="f"><span>Ne yapılacak? *</span><input name="t" required autofocus placeholder="Örn: Sevgililer Günü siparişini sor"></label>
+<div class="g2"><label class="f"><span>Tarih</span><input name="d" type="date" value="${addDays(today(),1)}"></label>
+<label class="f"><span>Müşteri (isteğe bağlı)</span><select name="c"><option value="">—</option>${custs().map(c=>opt(c.id,c.name,c.id===cid)).join('')}</select></label></div>
+<button class="btn" style="width:100%">Kaydet</button></form>`;
+    b.querySelector('#fm').onsubmit=async e=>{e.preventDefault();if(!needDb())return;const f=Object.fromEntries(new FormData(e.target));
+      if(await run(putDoc('reminders',uid(),{text:f.t.trim(),date:f.d||today(),cid:f.c||'',done:false,ts:Date.now()}),'Hatırlatma eklendi'))popSheet()};
+  }});
+}
+function bulkCustomers(){
+  pushSheet({title:()=>'Defterden toplu müşteri aktar',render(b){
+    b.innerHTML=`<p style="margin-top:0;color:var(--mute)">Her satıra bir müşteri yazın. Alanları noktalı virgül ( ; ) ile ayırın:<br><b>Ad ; Telefon ; Bölge ; Defterdeki borç</b><br>Sadece ad da yazabilirsiniz.</p>
+<textarea id="tx" style="min-height:200px" placeholder="Lale Çiçekçilik ; 0532 111 22 33 ; Muratpaşa ; 4500&#10;Gül Bahçesi ; 0505 222 33 44 ; Konyaaltı ; 0&#10;Papatya Çiçek"></textarea>
+<p id="pv" style="color:var(--mute);font-size:14px"></p><button class="btn" id="sv" style="width:100%">Aktar</button>`;
+    const parse=()=>b.querySelector('#tx').value.split('\n').map(l=>l.split(/[;\t]/).map(x=>x.trim())).filter(a=>a[0]).map(a=>({name:a[0],phone:a[1]||'',district:a[2]||'',opening:P((a[3]||'').replace(/\s|₺|TL/gi,'').replace(/\.(?=\d{3}(\D|$))/g,''))}));
+    b.querySelector('#tx').oninput=()=>{const r=parse();b.querySelector('#pv').textContent=r.length?`${r.length} müşteri, toplam devir borcu ${tl(r.reduce((a,x)=>a+x.opening,0))}`:''};
+    b.querySelector('#sv').onclick=async e=>{if(!needDb())return;const r=parse();if(!r.length)return toast('Liste boş');e.target.disabled=true;let n=0;
+      for(const x of r){if(await run(putDoc('customers',uid(),{...x,person:'',address:'',vade:30,limit:'',since:today(),note:'',ts:Date.now()})))n++}
+      e.target.disabled=false;toast(n+' müşteri eklendi');popSheet()};
+  }});
+}
+function bulkPrices(){
+  const ch={};
+  pushSheet({title:()=>'Günlük fiyat güncelle',render(b){
+    const ps=prods();
+    b.innerHTML=ps.length?`<p style="margin-top:0;color:var(--mute)">Mezat / sera fiyatı değiştiyse buradan hızlıca güncelleyin. Sadece değiştirdikleriniz kaydedilir.</p>
+<div class="lh" style="grid-template-columns:minmax(0,1fr) 100px 100px"><span>Ürün</span><span>Alış ₺</span><span>Satış ₺</span></div>
+${ps.map(p=>`<div class="ln" style="grid-template-columns:minmax(0,1fr) 100px 100px"><span class="nm">${esc(p.name)}<small>${esc(p.unit)}</small></span><input type="text" inputmode="decimal" autocomplete="off" data-b="${esc(p.id)}" value="${esc(ch[p.id]?.buy??p.buy)}"><input type="text" inputmode="decimal" autocomplete="off" data-s="${esc(p.id)}" value="${esc(ch[p.id]?.sell??p.sell)}"></div>`).join('')}
+<button class="btn" id="sv" style="width:100%;margin-top:14px">Fiyatları kaydet</button>`:'<p class="empty">Önce ürün ekleyin.</p>';
+    b.oninput=e=>{const t=e.target;const id=t.dataset.b||t.dataset.s;if(!id)return;ch[id]=ch[id]||{};if(t.dataset.b)ch[id].buy=t.value;else ch[id].sell=t.value};
+    const sv=b.querySelector('#sv');if(sv)sv.onclick=async()=>{if(!needDb())return;sv.disabled=true;let n=0;for(const id in ch){const p=S.products[id];if(!p)continue;const rec={...clean(p)};if(ch[id].buy!=null)rec.buy=P(ch[id].buy);if(ch[id].sell!=null)rec.sell=P(ch[id].sell);if(rec.buy!==P(p.buy)||rec.sell!==P(p.sell)){if(await run(putDoc('products',id,rec)))n++}}sv.disabled=false;toast(n?n+' ürünün fiyatı güncellendi':'Değişiklik yok');popSheet()};
+  }});
+}
+function deliverOrder(s){
+  const st={amount:'',method:'Nakit'};
+  pushSheet({title:()=>'Teslim et',render(b){
+    b.innerHTML=`<div class="bal"><small style="color:var(--mute)">${esc(cname(s.cid))}</small><div class="big">${tl(s.total)}</div><span style="color:var(--mute);font-size:14px">${esc((s.items||[]).map(i=>num(i.qty)+' '+i.unit+' '+i.name).join(', '))}${P(s.paid)?' · önceden ödenen '+tl(s.paid):''}</span></div>
+<div class="g2"><label class="f"><span>Teslimde alınan ödeme (₺)</span><input id="am" type="text" inputmode="decimal" autocomplete="off" placeholder="0 = veresiye"></label>
+<label class="f"><span>Ödeme şekli</span><select id="mt">${METHODS.map(m=>opt(m,m)).join('')}</select></label></div>
+<div class="row" style="margin:-4px 0 12px"><button type="button" class="chip" id="all">Kalanın tamamı alındı</button></div>
+<button class="btn pk" id="sv" style="width:100%">Teslim edildi</button>`;
+    b.querySelector('#all').onclick=()=>{b.querySelector('#am').value=String(r2(P(s.total)-P(s.paid)))};
+    b.querySelector('#sv').onclick=async e=>{if(!needDb())return;e.target.disabled=true;const d=today();const a=Math.max(0,P(b.querySelector('#am').value)),m=b.querySelector('#mt').value;
+      let ok;const merged={...s,status:'done',date:d,paid:r2(P(s.paid)+a),method:a?m:s.method,deliveredBy:ME};
+      if(isP()||ownerOf(s)===ME){const rec={...clean(s),status:'done',date:d,paid:merged.paid,method:merged.method,deliveredBy:ME};ok=await saveEdit('sales',s,rec)}
+      else ok=await run(putRec('deliveries',uid(),{oid:s.id,date:d,paid:a,method:m,by:ME,ts:Date.now()}));
+      e.target.disabled=false;if(ok){toast('Teslim edildi, cariye işlendi');popSheet();receipt(merged)}};
+  }});
+}
+async function delTrade(kind,r){
+  const lbl={sales:'Bu satış',payments:'Bu tahsilat',purchases:'Bu alım',spayments:'Bu ödeme',moves:'Bu stok hareketi'}[kind];
+  if(!needDb())return;if(!isP())return toast('Silme yetkisi sadece patronda.');if(await ask(lbl+' silinsin mi? Bakiye ve stok otomatik düzelir.')){if(r._del)await run(delRec('deliveries',r._del));await run(delRec(kind,r),'Silindi')}
+}
+function whoLine(el,r){if(!el)return;const nm=id=>uname(id)||'bir ekip üyesi';const parts=[];
+  if(r.by)parts.push('Giren: '+nm(r.by));if(r.deliveredBy)parts.push('Teslim eden: '+nm(r.deliveredBy));if(r.editedBy)parts.push('Son düzenleyen: '+nm(r.editedBy));
+  el.textContent=parts.join(' · ')}
+function tradeDetail(kind,r){
+  pushSheet({detail:true,title:()=>({sales:r.status==='order'?'Ön sipariş':'Satış',purchases:'Alım',payments:'Tahsilat',spayments:'Ödeme'}[kind]),render(b){
+    const items=r.items||[];const who=kind==='sales'||kind==='payments'?cname(r.cid):sname(r.sid);
+    b.innerHTML=`<div class="bal"><small style="color:var(--mute)">${esc(who)} · ${fdate(r.date)}</small><div class="big">${tl(r.total??r.amount)}</div>${r.method?`<span style="color:var(--mute)">${items.length?'Ödenen: '+tl(r.paid)+' · ':''}${esc(r.method)}</span>`:''}${r.note?`<p style="margin:6px 0 0">${esc(r.note)}</p>`:''}<p class="s" id="byl" style="margin:6px 0 0;color:var(--mute);font-size:13px"></p></div>
+${items.length?`<table class="led"><thead><tr><th>Ürün</th><th class="n">Miktar</th><th class="n">Fiyat</th><th class="n">Tutar</th></tr></thead><tbody>${items.map(i=>`<tr><td>${esc(i.name)}</td><td class="n">${num(i.qty)} ${esc(i.unit)}</td><td class="n">${tl(i.price)}</td><td class="n">${tl(i.qty*i.price)}</td></tr>`).join('')}</tbody></table>`:''}
+<div class="row" style="margin-top:14px">${kind==='sales'&&r.status==='order'?'<button class="btn pk" id="dv" style="flex:1">Teslim et</button>':''}${kind==='sales'&&(isP()||(r.status==='order'&&ownerOf(r)===ME))?'<button class="btn gh" id="ed">Düzenle</button>':''}${kind==='sales'?'<button class="btn gh" id="rc">Fiş</button>':''}${isP()?'<button class="btn dn" id="dl">Sil</button>':''}</div>`;
+    const q=s=>b.querySelector(s);
+    whoLine(q('#byl'),r);
+    if(q('#dv'))q('#dv').onclick=()=>{popSheet();deliverOrder(r)};
+    if(q('#ed'))q('#ed').onclick=()=>{popSheet();tradeForm('sell',{},r)};
+    if(q('#rc'))q('#rc').onclick=()=>receipt(r);
+    if(q('#dl'))q('#dl').onclick=async()=>{await delTrade(kind,r);popSheet()};
+  }});
+}
+function customerDetail(id){
+  let all=false;
+  pushSheet({detail:true,title:()=>(S.customers[id]||{}).name||'Müşteri',render(b){
+    const c=S.customers[id];if(!c){b.innerHTML='<p class="empty">Müşteri silinmiş.</p>';return}
+    const v=B[id]||0,od=overdue(id),rows=ledger(id),orders=D.sales.filter(s=>s.cid===id&&!done(s));
+    const msg=`Merhaba ${c.person||c.name}, ${fdate(today())} itibarıyla cari bakiyeniz ${tl(v)}. Ödemeniz için şimdiden teşekkür ederiz.`;
+    const wa=waLink(c.phone,v>0?msg:'Merhaba '+(c.person||c.name)+', ');
+    const shown=all?rows:rows.slice(-25);
+    const thisMonth=D.sales.filter(s=>s.cid===id&&done(s)&&s.date.slice(0,7)===today().slice(0,7)).reduce((a,s)=>a+P(s.total),0);
+    b.innerHTML=`<div class="bal"><small style="color:var(--mute)">Güncel bakiye</small><div class="big">${balTxt(v)}</div>
+<span style="color:var(--mute);font-size:14px">${od?`<span class="tag p">${od} gün gecikmiş</span> · `:''}Vade ${esc(c.vade||30)} gün${c.limit?` · Limit ${tl(c.limit)}`:''} · Bu ay ${tl(thisMonth)} alım${LAST[id]?' · Son alım '+fdateS(LAST[id]):''}</span></div>
+<div class="qa"><button class="btn pk" id="s">+ Satış</button><button class="btn" id="p">Tahsilat al</button>${wa?`<a class="btn gh" style="text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">${v>0?'WhatsApp hatırlat':'WhatsApp'}</a>`:''}<button class="btn gh" id="r">Hatırlatma</button><button class="btn gh" id="e">Düzenle</button></div>
+<p style="color:var(--mute);font-size:14px;margin:0 0 12px">${[c.person,c.phone,c.district,c.address].filter(Boolean).map(esc).join(' · ')||'İletişim bilgisi yok'}${c.note?`<br>📝 ${esc(c.note)}`:''}</p>
+${orders.length?`<div class="card"><h3>Bekleyen ön siparişler</h3><div class="list">${orders.map(s=>`<button class="it" data-o="${esc(s.id)}"><span class="m"><span class="t">${fdate(s.date)}</span><span class="s">${esc((s.items||[]).map(i=>num(i.qty)+' '+i.name).join(', '))}</span></span><span class="r">${tl(s.total)}</span></button>`).join('')}</div></div>`:''}
+<div class="card"><h3>Cari hesap ekstresi<span class="sp"></span>${rows.length>25&&!all?'<button class="chip" id="all">Tümü</button>':''}</h3>
+${rows.length?`<table class="led stack"><thead><tr><th>Tarih</th><th>Açıklama</th><th class="n">Borç</th><th class="n">Alacak</th><th class="n">Bakiye</th></tr></thead><tbody>${shown.map((r,k)=>`<tr class="${r.ref?'cl':''}" data-k="${k}"><td>${fdateS(r.date)}</td><td>${esc(r.desc)}</td><td class="n">${r.debit?tl(r.debit):''}</td><td class="n">${r.credit?tl(r.credit):''}</td><td class="n"><b>${tl(r.bal)}</b></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Henüz hareket yok.</p>'}</div>`;
+    b.querySelector('#s').onclick=()=>tradeForm('sell',{cid:id});b.querySelector('#p').onclick=()=>payForm('cust',id);b.querySelector('#e').onclick=()=>customerForm(id);b.querySelector('#r').onclick=()=>reminderForm(id);
+    const a=b.querySelector('#all');if(a)a.onclick=()=>{all=true;showTop(true)};
+    b.querySelectorAll('[data-o]').forEach(el=>el.onclick=()=>tradeDetail('sales',orders.find(s=>s.id===el.dataset.o)));
+    const tb=b.querySelector('tbody');if(tb)tb.onclick=e=>{const tr=e.target.closest('tr[data-k]');if(!tr)return;const r=shown[+tr.dataset.k];if(!r.ref)return;tradeDetail(r.kind==='pay'?'payments':'sales',r.ref)};
+  }});
+}
+function supplierDetail(id){
+  pushSheet({detail:true,title:()=>(S.suppliers[id]||{}).name||'Tedarikçi',render(b){
+    const c=S.suppliers[id];if(!c){b.innerHTML='<p class="empty">Silinmiş.</p>';return}const rows=sledger(id).slice(-40);
+    b.innerHTML=`<div class="bal"><small style="color:var(--mute)">Bu tedarikçiye borcum</small><div class="big">${tl(SB[id]||0)}</div><span style="color:var(--mute);font-size:14px">${esc([c.phone,c.note].filter(Boolean).join(' · '))}</span></div>
+<div class="qa"><button class="btn" id="a">+ Alım gir</button><button class="btn pk" id="p">Ödeme yap</button><button class="btn gh" id="e">Düzenle</button></div>
+<div class="card"><h3>Hesap ekstresi</h3>${rows.length?`<table class="led stack"><thead><tr><th>Tarih</th><th>Açıklama</th><th class="n">Borç</th><th class="n">Ödeme</th><th class="n">Bakiye</th></tr></thead><tbody>${rows.map((r,k)=>`<tr class="${r.ref?'cl':''}" data-k="${k}"><td>${fdateS(r.date)}</td><td>${esc(r.desc)}</td><td class="n">${r.debit?tl(r.debit):''}</td><td class="n">${r.credit?tl(r.credit):''}</td><td class="n"><b>${tl(r.bal)}</b></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Henüz hareket yok.</p>'}</div>`;
+    b.querySelector('#a').onclick=()=>tradeForm('buy',{sid:id});b.querySelector('#p').onclick=()=>payForm('sup',id);b.querySelector('#e').onclick=()=>supplierForm(id);
+    const tb=b.querySelector('tbody');if(tb)tb.onclick=e=>{const tr=e.target.closest('tr[data-k]');if(!tr)return;const r=rows[+tr.dataset.k];if(r.ref)tradeDetail(r.kind==='spay'?'spayments':'purchases',r.ref)};
+  }});
+}
+function productDetail(id){
+  pushSheet({detail:true,title:()=>(S.products[id]||{}).name||'Ürün',render(b){
+    const p=S.products[id];if(!p){b.innerHTML='<p class="empty">Silinmiş.</p>';return}
+    const mv=[];for(const s of D.sales)if(done(s))for(const i of s.items||[])if(i.pid===id)mv.push({date:s.date,ts:s.ts,t:'Satış · '+cname(s.cid),q:-i.qty});
+    for(const s of D.purchases)for(const i of s.items||[])if(i.pid===id)mv.push({date:s.date,ts:s.ts,t:'Alım · '+sname(s.sid),q:i.qty});
+    for(const m of D.moves)if(m.pid===id)mv.push({date:m.date,ts:m.ts,t:m.type+(m.reason?' · '+m.reason:''),q:m.qty,ref:m});
+    mv.sort((a,b)=>cmp(b.date,a.date)||(b.ts||0)-(a.ts||0));const sh=mv.slice(0,40);
+    const s=ST[id]||0,margin=P(p.sell)?Math.round((P(p.sell)-P(p.buy))/P(p.sell)*100):0;
+    b.innerHTML=`<div class="kpis"><div class="kpi hl"><small>Stok</small><b>${num(s)} ${esc(p.unit)}</b></div><div class="kpi"><small>${isP()?'Satış / alış':'Satış fiyatı'}</small><b>${tl(p.sell)}</b>${isP()?`<small>alış ${tl(p.buy)} · marj %${margin}</small>`:''}</div></div>
+${P(p.min)&&s<=P(p.min)?`<div class="warnbox">Kritik seviyenin (${num(p.min)}) altında. Sipariş verme zamanı.</div>`:''}
+<div class="qa"><button class="btn pk" id="f">Fire kaydet</button>${isP()?'<button class="btn" id="c">Sayım yap</button><button class="btn gh" id="e">Düzenle</button>':''}</div>
+<div class="card"><h3>Stok hareketleri</h3>${sh.length?`<div class="list">${sh.map((m,k)=>`<button class="it" data-k="${k}"><span class="m"><span class="t">${esc(m.t)}</span><span class="s">${fdate(m.date)}</span></span><span class="r ${m.q<0?'neg':'pos'}">${m.q>0?'+':''}${num(m.q)}</span></button>`).join('')}</div>`:'<p class="empty">Hareket yok.</p>'}</div>`;
+    b.querySelector('#f').onclick=()=>moveForm(id,'Fire');if(isP()){b.querySelector('#c').onclick=()=>moveForm(id,'Sayım');b.querySelector('#e').onclick=()=>productForm(id)}
+    b.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{const m=sh[+el.dataset.k];if(m.ref&&isP())delTrade('moves',m.ref)});
+  }});
+}
+
+/* ---------- views ---------- */
+let view='home',sub='rep',cq='',cf='all',csort='bal',pq='',pcat='',period='month',kday=today();
+const main=$('#main');
+function setView(v){if(v==='sale'){tradeForm('sell');return}view=v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));mount();scrollTo(0,0)}
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};
+function mount(){({home:vHome,cust:vCust,prod:vProd,more:vMore})[view](true)}
+function refresh(){if(!(document.activeElement&&main.contains(document.activeElement)&&document.activeElement.matches('input,select')))mount();else({cust:listCust,prod:listProd})[view]?.()}
+
+function vHome(){
+  const t=today(),m=t.slice(0,7);
+  const sd=D.sales.filter(done);
+  const todayS=sd.filter(s=>s.date===t).reduce((a,s)=>a+P(s.total),0);
+  const monthS=sd.filter(s=>s.date.slice(0,7)===m).reduce((a,s)=>a+P(s.total),0);
+  const todayC=D.payments.filter(p=>p.date===t).reduce((a,p)=>a+P(p.amount),0)+sd.filter(s=>s.date===t).reduce((a,s)=>a+P(s.paid),0);
+  const recv=Object.values(B).filter(v=>v>0).reduce((a,v)=>a+v,0);
+  const debt=Object.values(SB).filter(v=>v>0).reduce((a,v)=>a+v,0);
+  const ods=custs().map(c=>({c,v:B[c.id]||0,od:overdue(c.id)})).filter(x=>x.od>0).sort((a,b)=>b.v-a.v);
+  const orders=D.sales.filter(s=>!done(s)).sort((a,b)=>cmp(a.date,b.date));
+  const low=prods().filter(p=>P(p.min)&&(ST[p.id]||0)<=P(p.min));
+  const rem=Object.values(S.reminders).filter(r=>!r.done&&r.date<=addDays(t,3)).sort((a,b)=>cmp(a.date,b.date));
+  const fresh=!prods().length&&!custs().length;
+  const sp=specialDays();const fresh2=!prods().length&&!isP();
+  main.innerHTML=`<section class="hero"><div class="in"><small>${new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})} · bugünkü satış</small><div class="big">${tl(todayS)}</div><small>Bugün kasaya giren: ${tl(todayC)}</small></div></section>
+${fresh&&isP()?`<div class="card" style="border-color:var(--pink)"><h3>Defterden sisteme geçiş — 3 adım</h3><ol style="margin:0 0 12px;padding-left:20px"><li><b>Ürünlerinizi ekleyin</b> (hazır çiçek listesini tek dokunuşla yükleyebilirsiniz)</li><li><b>Müşterilerinizi</b> defterdeki borçlarıyla aktarın</li><li>Artık her satışı <b>+ Satış</b> ile girin; bakiye, stok, rapor kendiliğinden tutulur</li></ol><div class="row"><button class="btn" id="seed">Hazır çiçek listesini yükle</button><button class="btn gh" id="bc">Müşterileri aktar</button></div></div>`:''}
+${fresh2?'<div class="warnbox">Ürün listesi henüz boş. Patron ürünleri ekleyince satış girebilirsiniz.</div>':''}
+<div class="kpis"><div class="kpi"><small>Bu ay satış</small><b>${tl(monthS)}</b></div><div class="kpi"><small>Toplam alacak</small><b class="neg">${tl(recv)}</b></div><div class="kpi"><small>Geciken alacak</small><b>${tl(ods.reduce((a,x)=>a+x.v,0))}</b><small>${ods.length} müşteri</small></div>${isP()?`<div class="kpi"><small>Tedarikçilere borç</small><b>${tl(debt)}</b></div>`:''}</div>
+<div class="qa"><button class="btn pk" data-a="sale">+ Satış</button><button class="btn" data-a="pay">Tahsilat al</button>${isP()?'<button class="btn gh" data-a="buy">Alım gir</button>':''}<button class="btn gh" data-a="ord">Ön sipariş</button><button class="btn gh" data-a="rem">Hatırlatma</button></div>
+<div class="card"><h3>Yaklaşan özel günler</h3><div class="days">${sp.map(x=>`<div class="day"><b>${x.left}</b><span>gün · ${esc(x.n)}</span><br><small style="color:var(--mute)">${fdateS(x.d)}</small></div>`).join('')}</div>${sp[0]&&sp[0].left<=30?`<p style="margin:10px 0 0;font-size:14px;color:var(--mute)">${esc(sp[0].n)} yaklaşıyor: ön siparişleri toplayıp tedarikçi siparişini erken verin.</p>`:''}</div>
+${rem.length?`<div class="card"><h3>Hatırlatmalar</h3><div class="list">${rem.map(r=>`<div class="it"><input type="checkbox" data-r="${esc(r.id)}" style="width:24px;min-height:24px;flex:none" aria-label="Tamamlandı"><span class="m"><span class="t">${esc(r.text)}</span><span class="s">${r.date<t?'<span class="tag p">gecikti</span> ':''}${fdate(r.date)}${r.cid?' · '+esc(cname(r.cid)):''}</span></span></div>`).join('')}</div></div>`:''}
+${orders.length?`<div class="card"><h3>Bekleyen ön siparişler<span class="sp"></span><span class="tag">${orders.length}</span></h3><div class="list">${orders.slice(0,10).map(s=>`<button class="it" data-o="${esc(s.id)}"><span class="av">${esc(ini(cname(s.cid)))}</span><span class="m"><span class="t">${esc(cname(s.cid))}</span><span class="s">${s.date<t?'<span class="tag p">tarihi geçti</span> ':''}${fdate(s.date)} · ${esc((s.items||[]).map(i=>num(i.qty)+' '+i.name).join(', '))}</span></span><span class="r">${tl(s.total)}</span></button>`).join('')}</div></div>`:''}
+<div class="card"><h3>Geciken alacaklar</h3>${ods.length?`<div class="list">${ods.slice(0,8).map(x=>`<button class="it" data-c="${esc(x.c.id)}"><span class="av">${esc(ini(x.c.name))}</span><span class="m"><span class="t">${esc(x.c.name)}</span><span class="s"><span class="tag p">${x.od} gün gecikmiş</span> ${esc(x.c.district||'')}</span></span><span class="r neg">${tl(x.v)}</span></button>`).join('')}</div>`:'<p class="empty">Geciken alacak yok.</p>'}</div>
+${low.length?`<div class="card"><h3>Kritik stok</h3><div class="list">${low.map(p=>`<button class="it" data-p="${esc(p.id)}"><span class="m"><span class="t">${esc(p.name)}</span><span class="s">Kritik seviye ${num(p.min)}</span></span><span class="r neg">${num(ST[p.id]||0)} ${esc(p.unit)}</span></button>`).join('')}</div></div>`:''}
+<div class="card"><h3>Son hareketler</h3>${recent()}</div>`;
+  main.onclick=async e=>{const t=e.target;
+    const a=t.closest('[data-a]');if(a){const k=a.dataset.a;if(k==='sale')tradeForm('sell');if(k==='pay')payForm('cust');if(k==='buy')tradeForm('buy');if(k==='rem')reminderForm();if(k==='ord')tradeForm('sell',{status:'order'});return}
+    const c=t.closest('[data-c]');if(c)return customerDetail(c.dataset.c);
+    const o=t.closest('[data-o]');if(o)return tradeDetail('sales',D.sales.find(s=>s.id===o.dataset.o));
+    const p=t.closest('[data-p]');if(p)return productDetail(p.dataset.p);
+    const tr=t.closest('[data-tr]');if(tr){const[k,id]=tr.dataset.tr.split(':');return tradeDetail(k,D[k].find(x=>x.id===id))}
+    if(t.id==='seed')return seedProducts();if(t.id==='bc')return bulkCustomers();
+  };
+  main.onchange=async e=>{const r=e.target.dataset.r;if(!r||!needDb())return;const x=S.reminders[r];if(x)await run(putDoc('reminders',r,{...clean(x),done:true}),'Tamamlandı')};
+}
+function recent(){
+  const all=[...D.sales.map(s=>({k:'sales',r:s,t:(s.status==='order'?'Ön sipariş · ':'Satış · ')+cname(s.cid),v:s.total})),...D.payments.map(p=>({k:'payments',r:p,t:'Tahsilat · '+cname(p.cid),v:p.amount})),...D.purchases.map(p=>({k:'purchases',r:p,t:'Alım · '+sname(p.sid),v:p.total})),...D.spayments.map(p=>({k:'spayments',r:p,t:'Ödeme · '+sname(p.sid),v:p.amount}))].sort((a,b)=>(b.r.ts||0)-(a.r.ts||0)).slice(0,8);
+  return all.length?`<div class="list">${all.map(x=>`<button class="it" data-tr="${x.k}:${esc(x.r.id)}"><span class="m"><span class="t">${esc(x.t)}</span><span class="s">${fdate(x.r.date)}</span></span><span class="r ${x.k==='payments'?'pos':''}">${tl(x.v)}</span></button>`).join('')}</div>`:'<p class="empty">Henüz kayıt yok. İlk satışınızı girin.</p>';
+}
+async function seedProducts(){
+  if(!needDb())return;if(!await ask('Toptancıda en çok satılan 24 çiçek ve yeşillik eklensin mi? Fiyatları sonra "Günlük fiyat güncelle" ile girersiniz.','Evet, ekle'))return;
+  const L=[['Gül kırmızı','bağ'],['Gül beyaz','bağ'],['Gül pembe','bağ'],['Gül sprey','bağ'],['Gerbera','bağ'],['Mini gerbera','bağ'],['Krizantem','bağ'],['Krizantem sprey','bağ'],['Karanfil','bağ'],['Lilyum','dal'],['Lisianthus','bağ'],['Şebboy','bağ'],['Kasımpatı','bağ'],['Alstroemeria','bağ'],['Glayöl','bağ'],['Orkide (saksı)','saksı'],['Antoryum','dal'],['Hortensia','dal'],['Lale','bağ'],['Cipso','bağ'],['Okaliptüs','bağ'],['Pitos','bağ'],['Ruscus','bağ'],['Aspidistra (yeşillik)','bağ']];
+  let n=0;for(const[name,unit]of L){const cat=/Cipso|Okaliptüs|Pitos|Ruscus|Aspidistra/.test(name)?'Yeşillik':/saksı/.test(name)?'Saksı':'Kesme çiçek';if(await run(putDoc('products',uid(),{name,unit,cat,sell:0,buy:0,min:0,ts:Date.now()})))n++}
+  toast(n+' ürün eklendi');
+}
+
+function vCust(){
+  const ds=[...new Set(custs().map(c=>c.district).filter(Boolean))].sort(cmp);
+  main.onclick=null;main.onchange=null;
+  main.innerHTML=`<div class="row" style="margin-bottom:12px"><h2 style="flex:1;font-size:26px">Müşteriler</h2>${isP()?'<button class="btn gh sm" id="bc">Toplu aktar</button>':''}<button class="btn sm" id="nc">+ Müşteri</button></div>
+<div class="srch"><input id="q" type="search" placeholder="İsim, telefon, semt ara…" value="${esc(cq)}"><select id="so" style="flex:0 1 170px">${opt('bal','Borca göre',csort==='bal')}${opt('name','İsme göre',csort==='name')}${opt('last','Son alıma göre',csort==='last')}</select></div>
+<div class="chips" id="cf">${[['all','Tümü'],['debt','Borçlu'],['od','Gecikmiş'],...ds.map(d=>['d:'+d,d])].map(([k,l])=>`<button class="chip ${cf===k?'on':''}" data-f="${esc(k)}">${esc(l)}</button>`).join('')}</div>
+<div class="card" style="padding:4px 12px"><div class="list" id="cl"></div></div>`;
+  $('#q').oninput=e=>{cq=e.target.value;listCust()};$('#so').onchange=e=>{csort=e.target.value;listCust()};
+  $('#cf').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;cf=b.dataset.f;$('#cf').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));listCust()};
+  $('#nc').onclick=()=>customerForm(null,id=>customerDetail(id));if($('#bc'))$('#bc').onclick=bulkCustomers;
+  $('#cl').onclick=e=>{const b=e.target.closest('[data-c]');if(b)customerDetail(b.dataset.c)};
+  listCust();
+}
+function listCust(){
+  const el=$('#cl');if(!el)return;const q=cq.toLocaleLowerCase('tr').trim();
+  let L=custs().filter(c=>!q||[c.name,c.person,c.phone,c.district].join(' ').toLocaleLowerCase('tr').includes(q));
+  if(cf==='debt')L=L.filter(c=>(B[c.id]||0)>0.009);if(cf==='od')L=L.filter(c=>overdue(c.id)>0);if(cf.startsWith('d:'))L=L.filter(c=>c.district===cf.slice(2));
+  if(csort==='bal')L.sort((a,b)=>(B[b.id]||0)-(B[a.id]||0));if(csort==='last')L.sort((a,b)=>cmp(LAST[b.id],LAST[a.id]));
+  const tot=L.reduce((a,c)=>a+Math.max(0,B[c.id]||0),0);
+  el.innerHTML=L.length?L.map(c=>{const od=overdue(c.id);return `<button class="it" data-c="${esc(c.id)}"><span class="av">${esc(ini(c.name))}</span><span class="m"><span class="t">${esc(c.name)}</span><span class="s">${od?`<span class="tag p">${od} gün</span> `:''}${esc([c.district,LAST[c.id]?'son alım '+fdateS(LAST[c.id]):'alım yok'].filter(Boolean).join(' · '))}</span></span><span class="r">${balTxt(B[c.id]||0)}</span></button>`}).join('')+`<div class="it" style="justify-content:space-between"><span class="s" style="color:var(--mute)">${L.length} müşteri</span><b>Toplam alacak ${tl(tot)}</b></div>`:`<p class="empty">${custs().length?'Eşleşen müşteri yok.':'Henüz müşteri yok. "+ Müşteri" ya da "Toplu aktar" ile başlayın.'}</p>`;
+}
+function vProd(){
+  main.onclick=null;main.onchange=null;
+  main.innerHTML=`<div class="row" style="margin-bottom:12px"><h2 style="flex:1;font-size:26px">Ürün ve stok</h2>${isP()?'<button class="btn gh sm" id="bp">Günlük fiyat</button><button class="btn sm" id="np">+ Ürün</button>':''}</div>
+<div class="srch"><input id="q" type="search" placeholder="Ürün ara…" value="${esc(pq)}"></div>
+<div class="chips" id="pf">${[['','Tümü'],['low','Kritik stok'],...CATS.map(c=>[c,c])].map(([k,l])=>`<button class="chip ${pcat===k?'on':''}" data-f="${esc(k)}">${esc(l)}</button>`).join('')}</div>
+<div class="card" style="padding:4px 12px"><div class="list" id="pl"></div></div>
+${prods().length||!isP()?'':'<div class="row" style="justify-content:center"><button class="btn" id="seed">Hazır çiçek listesini yükle</button></div>'}`;
+  $('#q').oninput=e=>{pq=e.target.value;listProd()};if(isP()){$('#np').onclick=()=>productForm(null);$('#bp').onclick=bulkPrices}
+  $('#pf').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;pcat=b.dataset.f;$('#pf').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));listProd()};
+  $('#pl').onclick=e=>{const b=e.target.closest('[data-p]');if(b)productDetail(b.dataset.p)};
+  const sd=$('#seed');if(sd)sd.onclick=seedProducts;
+  listProd();
+}
+function listProd(){
+  const el=$('#pl');if(!el)return;const q=pq.toLocaleLowerCase('tr').trim();
+  let L=prods().filter(p=>!q||p.name.toLocaleLowerCase('tr').includes(q));
+  if(pcat==='low')L=L.filter(p=>P(p.min)&&(ST[p.id]||0)<=P(p.min));else if(pcat)L=L.filter(p=>p.cat===pcat);
+  const val=L.reduce((a,p)=>a+Math.max(0,ST[p.id]||0)*P(p.buy),0);
+  el.innerHTML=L.length?L.map(p=>{const s=ST[p.id]||0,low=P(p.min)&&s<=P(p.min);return `<button class="it" data-p="${esc(p.id)}"><span class="m"><span class="t">${esc(p.name)}</span><span class="s">${esc(p.cat||'')} · satış ${tl(p.sell)}${isP()?' · alış '+tl(p.buy):''}</span></span><span class="r ${low||s<0?'neg':''}">${num(s)} ${esc(p.unit)}${low?'<small>kritik</small>':''}</span></button>`}).join('')+`<div class="it" style="justify-content:space-between"><span class="s" style="color:var(--mute)">${L.length} ürün</span><b>${isP()?'Stok değeri '+tl(val):''}</b></div>`:`<p class="empty">${prods().length?'Eşleşen ürün yok.':'Henüz ürün yok.'}</p>`;
+}
+
+function inPeriod(d){const t=today();if(period==='today')return d===t;if(period==='week')return d>=addDays(t,-6)&&d<=t;if(period==='month')return d.slice(0,7)===t.slice(0,7);if(period==='last'){const x=pdate(t);x.setDate(1);x.setMonth(x.getMonth()-1);return d.slice(0,7)===ymd(x).slice(0,7)}if(period==='year')return d.slice(0,4)===t.slice(0,4);return true}
+function bars(arr,cls=''){const mx=Math.max(1,...arr.map(x=>x[1]));return arr.length?arr.map(([n,v,lab])=>`<div class="bar ${cls}"><span class="n">${esc(n)}</span><span><i style="width:${Math.max(2,v/mx*100)}%"></i></span><b>${lab??tl(v)}</b></div>`).join(''):'<p class="empty">Bu dönemde veri yok.</p>'}
+function vMore(){
+  main.onclick=null;main.onchange=null;
+  const tabs=isP()?[['rep','Raporlar'],['kasa','Gün sonu / kasa'],['sup','Tedarikçiler'],['team','Ekip'],['data','Yedek ve Excel'],['inst','Telefona kur']]:[['kasa','Gün sonu / kasa'],['inst','Telefona kur']];
+  if(!tabs.some(t=>t[0]===sub))sub=tabs[0][0];
+  main.innerHTML=`<div class="chips" id="sb">${tabs.map(([k,l])=>`<button class="chip ${sub===k?'on':''}" data-s="${k}">${l}</button>`).join('')}</div><div id="subv"></div>`;
+  $('#sb').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;sub=b.dataset.s;vMore()};
+  ({rep:subRep,kasa:subKasa,sup:subSup,data:subData,team:subTeam,inst:subInst})[sub]($("#subv"));
+}
+function subRep(el){
+  const sd=D.sales.filter(s=>done(s)&&inPeriod(s.date));
+  const ciro=sd.reduce((a,s)=>a+P(s.total),0);
+  const cost=sd.reduce((a,s)=>a+(s.items||[]).reduce((b,i)=>b+P(i.qty)*P(i.cost),0),0);
+  const coll=D.payments.filter(p=>inPeriod(p.date)).reduce((a,p)=>a+P(p.amount),0)+sd.reduce((a,s)=>a+P(s.paid),0);
+  const fire=D.moves.filter(m=>m.type==='Fire'&&inPeriod(m.date)).reduce((a,m)=>a+Math.abs(P(m.qty))*P(m.cost),0);
+  const pur=D.purchases.filter(p=>inPeriod(p.date)).reduce((a,p)=>a+P(p.total),0);
+  const byP={},byC={},byD={},byQ={};
+  for(const s of sd){byC[s.cid]=(byC[s.cid]||0)+P(s.total);byD[s.date]=(byD[s.date]||0)+P(s.total);for(const i of s.items||[]){byP[i.name]=(byP[i.name]||0)+P(i.qty)*P(i.price);byQ[i.name]=(byQ[i.name]||{q:0,u:i.unit});byQ[i.name].q+=P(i.qty)}}
+  const top=(o,n=8)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n);
+  const gp=ciro-cost-fire;
+  el.innerHTML=`<div class="chips" id="pp">${[['today','Bugün'],['week','Son 7 gün'],['month','Bu ay'],['last','Geçen ay'],['year','Bu yıl'],['all','Tümü']].map(([k,l])=>`<button class="chip ${period===k?'on':''}" data-p="${k}">${l}</button>`).join('')}</div>
+<div class="kpis"><div class="kpi hl"><small>Satış (ciro)</small><b>${tl(ciro)}</b><small>${sd.length} satış</small></div><div class="kpi"><small>Tahsilat</small><b class="pos">${tl(coll)}</b></div><div class="kpi"><small>Tahmini brüt kâr</small><b>${tl(gp)}</b><small>marj %${ciro?Math.round(gp/ciro*100):0} · fire düşülmüş</small></div><div class="kpi"><small>Fire kaybı</small><b class="neg">${tl(fire)}</b></div><div class="kpi"><small>Alımlar</small><b>${tl(pur)}</b></div></div>
+<div class="card"><h3>En çok satan ürünler</h3>${bars(top(byP))}</div>
+<div class="card"><h3>Satılan miktar</h3>${bars(top(Object.fromEntries(Object.entries(byQ).map(([k,v])=>[k,v.q]))).map(([n,v])=>[n,v,num(v)+' '+byQ[n].u]),'pk')}</div>
+<div class="card"><h3>En çok alan müşteriler</h3>${bars(top(byC).map(([id,v])=>[cname(id),v]))}</div>
+<div class="card"><h3>Günlük satış</h3>${bars(Object.entries(byD).sort((a,b)=>cmp(b[0],a[0])).slice(0,31).map(([d,v])=>[fdate(d),v]))}</div>
+<p style="color:var(--mute);font-size:13px">Brüt kâr, satış anındaki alış fiyatına göre hesaplanır. Alış fiyatlarını güncel tutun.</p>`;
+  $('#pp').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;period=b.dataset.p;subRep(el)};
+}
+function subKasa(el){
+  const d=kday;const s=D.sales.filter(x=>x.date===d&&done(x)),pay=D.payments.filter(x=>x.date===d),pur=D.purchases.filter(x=>x.date===d),sp=D.spayments.filter(x=>x.date===d),mv=D.moves.filter(x=>x.date===d&&x.type==='Fire');
+  const byM={};const add=(m,v)=>{if(v)byM[m||'Nakit']=(byM[m||'Nakit']||0)+v};
+  s.forEach(x=>add(x.method,P(x.paid)));pay.forEach(x=>add(x.method,P(x.amount)));
+  const out={};sp.forEach(x=>out[x.method||'Nakit']=(out[x.method||'Nakit']||0)+P(x.amount));pur.forEach(x=>{if(P(x.paid))out[x.method||'Nakit']=(out[x.method||'Nakit']||0)+P(x.paid)});
+  const cashIn=byM['Nakit']||0,cashOut=out['Nakit']||0;
+  const rows=[...s.map(x=>['sales',x,'Satış · '+cname(x.cid),x.total,x.paid?'ödenen '+tl(x.paid):'veresiye']),...pay.map(x=>['payments',x,'Tahsilat · '+cname(x.cid),x.amount,x.method]),...pur.map(x=>['purchases',x,'Alım · '+sname(x.sid),x.total,x.paid?'ödenen '+tl(x.paid):'veresiye']),...sp.map(x=>['spayments',x,'Ödeme · '+sname(x.sid),x.amount,x.method])];
+  el.innerHTML=`<div class="row" style="margin-bottom:12px"><input type="date" id="kd" value="${esc(d)}" style="flex:0 1 200px"><button class="chip" id="kt">Bugün</button></div>
+<div class="kpis"><div class="kpi hl"><small>Satış</small><b>${tl(s.reduce((a,x)=>a+P(x.total),0))}</b><small>${s.length} işlem · veresiye ${tl(s.reduce((a,x)=>a+P(x.total)-P(x.paid),0))}</small></div><div class="kpi"><small>Kasaya nakit giriş</small><b class="pos">${tl(cashIn)}</b></div><div class="kpi"><small>Kasadan nakit çıkış</small><b class="neg">${tl(cashOut)}</b></div><div class="kpi"><small>Net nakit</small><b>${tl(cashIn-cashOut)}</b></div></div>
+<div class="card"><h3>Ödeme şekline göre tahsilat</h3>${bars(Object.entries(byM))}</div>
+<div class="card"><h3>Günün hareketleri</h3>${rows.length?`<div class="list">${rows.map(([k,x,t,v,sub2])=>`<button class="it" data-tr="${k}:${esc(x.id)}"><span class="m"><span class="t">${esc(t)}</span><span class="s">${esc(sub2||'')}</span></span><span class="r">${tl(v)}</span></button>`).join('')}</div>`:'<p class="empty">Bu gün kayıt yok.</p>'}
+${mv.length?`<p style="margin:10px 0 0;color:var(--mute)">Fire: ${esc(mv.map(m=>num(-m.qty)+' '+((S.products[m.pid]||{}).name||'')).join(', '))}</p>`:''}</div>`;
+  $('#kd').onchange=e=>{kday=e.target.value||today();subKasa(el)};$('#kt').onclick=()=>{kday=today();subKasa(el)};
+  el.onclick=e=>{const tr=e.target.closest('[data-tr]');if(tr){const[k,id]=tr.dataset.tr.split(':');tradeDetail(k,D[k].find(x=>x.id===id))}};
+}
+function subSup(el){
+  const L=sups();
+  el.innerHTML=`<div class="row" style="margin-bottom:12px"><h2 style="flex:1;font-size:22px">Tedarikçiler</h2><button class="btn gh sm" id="pa">Alım gir</button><button class="btn sm" id="ns">+ Tedarikçi</button></div>
+<div class="card" style="padding:4px 12px">${L.length?`<div class="list">${L.map(c=>`<button class="it" data-s="${esc(c.id)}"><span class="av">${esc(ini(c.name))}</span><span class="m"><span class="t">${esc(c.name)}</span><span class="s">${esc(c.phone||'')}</span></span><span class="r">${(SB[c.id]||0)>0?`<span class="neg">${tl(SB[c.id])}</span><small>borcum</small>`:'<span class="pos">Borç yok</span>'}</span></button>`).join('')}</div>`:'<p class="empty">Sera, mezat ya da ithalatçı firmalarınızı ekleyin. Alım girdiğinizde stok otomatik artar.</p>'}</div>`;
+  $('#ns').onclick=()=>supplierForm(null);$('#pa').onclick=()=>tradeForm('buy');
+  el.onclick=e=>{const b=e.target.closest('[data-s]');if(b&&b.closest('.list'))supplierDetail(b.dataset.s)};
+}
+const csv=rows=>'﻿'+rows.map(r=>r.map(v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\r\n');
+const n2=v=>String(r2(P(v))).replace('.',',');
+function saveFile(name,data){
+  try{const type=name.endsWith('.json')?'application/json':'text/csv;charset=utf-8';const url=URL.createObjectURL(new Blob([data],{type}));
+    const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('İndirildi: '+name)}
+  catch(e){console.warn(e);toast('Dosya oluşturulamadı')}
+}
+function subData(el){
+  el.innerHTML=`<div class="card"><h3>Excel'e aktar</h3><p style="margin-top:0;color:var(--mute)">Dosyalar Excel'de doğrudan açılır (Türkçe karakter ve noktalı virgül ayırıcı ile).</p>
+<div class="qa"><button class="btn" data-x="c">Müşteri bakiye listesi</button><button class="btn" data-x="s">Satış dökümü</button><button class="btn" data-x="p">Tahsilat dökümü</button><button class="btn" data-x="st">Stok listesi</button></div></div>
+<div class="card"><h3>Tam yedek</h3><p style="margin-top:0;color:var(--mute)">Bütün kayıtlarınız bulutta saklanır. Yine de ayda bir tam yedek almanızı öneririm.</p><button class="btn gh" data-x="j">Tam yedeği indir (JSON)</button></div>
+<div class="card"><h3>Toplu işlemler</h3><div class="qa"><button class="btn gh" data-x="bc">Defterden müşteri aktar</button><button class="btn gh" data-x="bp">Günlük fiyat güncelle</button><button class="btn gh" data-x="seed">Hazır çiçek listesi</button></div></div>
+`;
+  el.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;const d=today();
+    if(x==='c')saveFile(`musteri-bakiyeleri-${d}.csv`,csv([['Müşteri','Yetkili','Telefon','Bölge','Bakiye (TL)','Geciken gün','Son alım','Vade (gün)'],...custs().map(c=>[c.name,c.person,c.phone,c.district,n2(B[c.id]||0),overdue(c.id),LAST[c.id]||'',c.vade])]));
+    if(x==='s')saveFile(`satislar-${d}.csv`,csv([['Tarih','Müşteri','Durum','Ürün','Miktar','Birim','Birim fiyat','Tutar','Satış toplamı','Ödenen','Ödeme şekli','Not'],...D.sales.flatMap(s=>(s.items||[]).map((i,k)=>[s.date,cname(s.cid),s.status==='order'?'Ön sipariş':'Teslim',i.name,n2(i.qty),i.unit,n2(i.price),n2(i.qty*i.price),k?'':n2(s.total),k?'':n2(s.paid),k?'':s.method,k?'':s.note]))]));
+    if(x==='p')saveFile(`tahsilatlar-${d}.csv`,csv([['Tarih','Müşteri','Tutar','Şekil','Not'],...D.payments.map(p=>[p.date,cname(p.cid),n2(p.amount),p.method,p.note])]));
+    if(x==='st')saveFile(`stok-${d}.csv`,csv([['Ürün','Kategori','Birim','Stok','Alış','Satış','Stok değeri'],...prods().map(p=>[p.name,p.cat,p.unit,n2(ST[p.id]||0),n2(p.buy),n2(p.sell),n2(Math.max(0,ST[p.id]||0)*P(p.buy))])]));
+    if(x==='j')saveFile(`cicek-crm-yedek-${d}.json`,JSON.stringify({exported:new Date().toISOString(),...S},null,1));
+    if(x==='bc')bulkCustomers();if(x==='bp')bulkPrices();if(x==='seed')seedProducts();
+  };
+}
+
+/* ---------- boot ---------- */
+let raf=0;function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;derive();refresh();if(stack.length&&stack[stack.length-1].detail)showTop(true)})}
+const stEl=$('#st');const status=(t,err)=>{stEl.textContent=t;stEl.classList.toggle('err',!!err)};
+derive();
+const DOMAIN='ekip.cicektoptan.app';
+const toEmail=u=>{u=String(u||'').trim().toLowerCase();return u.includes('@')?u:u+'@'+DOMAIN};
+const fbErr=e=>{const c=(e&&e.code)||'';
+  if(/wrong-password|invalid-credential|user-not-found|invalid-login/.test(c))return 'Kullanıcı adı veya şifre yanlış.';
+  if(/email-already-in-use/.test(c))return 'Bu kullanıcı adı ya da e-posta zaten kayıtlı.';
+  if(/weak-password/.test(c))return 'Şifre en az 6 karakter olmalı.';
+  if(/invalid-email/.test(c))return 'Kullanıcı adı veya e-posta geçersiz.';
+  if(/too-many-requests/.test(c))return 'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin.';
+  if(/network/.test(c))return 'İnternet bağlantısı yok.';
+  if(/operation-not-allowed/.test(c))return 'Firebase\'de E-posta/Şifre girişi açık değil.';
+  if(/permission-denied/.test(c))return 'Bu işlem için yetkiniz yok.';
+  return 'Bir sorun oldu: '+(c||(e&&e.message)||'bilinmiyor')};
+const gate=$('#gate'),gbox=$('#gbox');
+function showGate(html,bind){gate.hidden=false;document.body.classList.add('lock');gbox.innerHTML=html;bind&&bind(gbox)}
+function hideGate(){gate.hidden=true;document.body.classList.remove('lock')}
+const busy=(f,on)=>{const b=f.querySelector('button.btn');if(b){b.disabled=on;b.style.opacity=on?.6:1}};
+let OWNER=null,subs=[],kicked=false;
+
+function gateLogin(msg){
+  showGate(`<h2>Giriş yap</h2><p>${esc(msg||'Size verilen kullanıcı adı ve şifreyle girin. Patron e-posta adresiyle girer.')}</p>
+<form id="gf"><label class="f"><span>Kullanıcı adı veya e-posta</span><input name="u" autocomplete="username" autocapitalize="none" required></label>
+<label class="f"><span>Şifre</span><input name="p" type="password" autocomplete="current-password" required></label>
+<div class="gerr" id="ge"></div><button class="btn">Giriş yap</button></form><button class="lnk" id="fg">Şifremi unuttum</button>`,g=>{
+    g.querySelector('#gf').onsubmit=async e=>{e.preventDefault();const f=e.target;busy(f,true);g.querySelector('#ge').textContent='';
+      try{await auth.signInWithEmailAndPassword(toEmail(f.elements.u.value),f.elements.p.value)}catch(err){g.querySelector('#ge').textContent=fbErr(err);busy(f,false)}};
+    g.querySelector('#fg').onclick=async()=>{const u=g.querySelector('[name=u]').value.trim();const ge=g.querySelector('#ge');
+      if(!u.includes('@')){ge.textContent='Ekip üyeleri yeni şifreyi patrondan ister. Patron iseniz önce e-posta adresinizi yazın.';return}
+      try{await auth.sendPasswordResetEmail(u);ge.textContent='Şifre yenileme bağlantısı e-postanıza gönderildi.'}catch(err){ge.textContent=fbErr(err)}};
+  });
+}
+function gateSetup(){
+  showGate(`<h2>İlk kurulum</h2><p>Bu adreste henüz patron hesabı yok. Patron hesabını şimdi siz açın. Ekibi daha sonra uygulamanın içinden eklersiniz.</p>
+<form id="gf"><label class="f"><span>İşletme adı</span><input name="biz" required placeholder="Örn: Yıldız Çiçek Toptan"></label>
+<label class="f"><span>Adınız</span><input name="name" required autocomplete="name"></label>
+<label class="f"><span>E-posta</span><input name="email" type="email" required autocomplete="email"></label>
+<label class="f"><span>Şifre (en az 6 karakter)</span><input name="p" type="password" minlength="6" required autocomplete="new-password"></label>
+<div class="gerr" id="ge"></div><button class="btn">Patron hesabını aç</button></form><button class="lnk" id="hl">Zaten hesabım var, giriş yap</button>`,g=>{
+    g.querySelector('#hl').onclick=()=>gateLogin();
+    g.querySelector('#gf').onsubmit=async e=>{e.preventDefault();const f=e.target.elements;busy(e.target,true);const ge=g.querySelector('#ge');ge.textContent='';
+      try{SETUP={biz:f.biz.value.trim(),name:f.name.value.trim()};
+        if(auth.currentUser&&auth.currentUser.email===f.email.value.trim().toLowerCase())await claimOwner(auth.currentUser);
+        else await auth.createUserWithEmailAndPassword(f.email.value.trim(),f.p.value)}
+      catch(err){SETUP=null;ge.textContent=fbErr(err);busy(e.target,false)}};
+  });
+}
+let SETUP=null;
+async function claimOwner(u){const s=SETUP;SETUP=null;
+  await db.collection('settings').doc('owner').set({uid:u.uid,biz:s.biz,createdAt:Date.now()});
+  await db.collection('users').doc(u.uid).set({name:s.name,role:'patron',active:true,email:u.email,createdAt:Date.now()});
+}
+function gateMsg(title,msg,btn){showGate(`<h2>${esc(title)}</h2><p>${msg}</p>${btn?`<button class="btn" id="gb">${esc(btn)}</button>`:''}`,g=>{const b=g.querySelector('#gb');if(b)b.onclick=()=>auth.signOut()})}
+
+async function enter(u){
+  status('Bağlanıyor…');
+  let o;try{o=await db.collection('settings').doc('owner').get()}catch(e){console.error(e);gateMsg('Bağlantı sorunu','Veritabanına ulaşılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin. Sorun sürerse Firestore kurallarının yayınlandığından emin olun.','Çıkış yap');status('Bağlantı hatası',true);return}
+  if(!o.exists){if(SETUP){try{await claimOwner(u)}catch(e){console.error(e);gateMsg('Kurulum tamamlanamadı',esc(fbErr(e)),'Çıkış yap');return}return enter(u)}return gateSetup()}
+  OWNER=o.data();
+  if(OWNER.uid===u.uid)ROLE='patron';
+  else{let me=null;try{const d=await db.collection('users').doc(u.uid).get();me=d.exists?d.data():null}catch(e){console.error(e)}
+    if(!me||!me.active||!ROLES[me.role]||me.role==='patron'){gateMsg('Hesabınız kapalı','Bu hesapla giriş izni yok. Patrondan hesabınızı açmasını isteyin.','Çıkış yap');return}
+    ROLE=me.role}
+  ME=u.uid;kicked=false;hideGate();if(OWNER.biz)document.title=OWNER.biz+' · Çiçek Toptan';
+  const ac=$('#acct');ac.hidden=false;ac.onclick=accountSheet;
+  const cols=['customers','products','reminders','users','days'].concat(isP()?['suppliers','pdays']:[]);const pend=new Set(cols);
+  let to=setTimeout(()=>status('Bağlantı bekleniyor',true),10000);
+  view='home';mount();
+  for(const c of cols){
+    subs.push(db.collection(c).onSnapshot({includeMetadataChanges:true},snap=>{const o={};snap.forEach(d=>{const v=d.data();if(v)o[d.id]={...v,id:d.id}});S[c]=o;
+      if(c==='users'){const me=o[ME];if(!isP()&&me&&(!me.active||me.role!==ROLE)){auth.signOut();return}
+        $('#acct').textContent=((me&&me.name)||'?').trim().slice(0,1).toLocaleUpperCase('tr-TR')}
+      if(pend.has(c)&&!snap.metadata.fromCache)pend.delete(c);
+      if(!pend.size){clearTimeout(to);ready=true;netStatus()}else if(snap.metadata.fromCache&&!navigator.onLine){ready=true;netStatus()}
+      schedule()},
+    e=>{clearTimeout(to);console.error(c,e);status(e.code==='permission-denied'?'Yetki hatası':'Bağlantı hatası',true);
+      if(e.code==='permission-denied'&&!isP()&&!kicked){kicked=true;db.collection('users').doc(u.uid).get().then(d=>{const v=d.exists&&d.data();if(!v||!v.active||v.role!==ROLE)auth.signOut();else kicked=false},()=>auth.signOut())}}));
+  }
+}
+function netStatus(){if(!ME)return;if(!navigator.onLine)status('Çevrimdışı · kayıtlar sırada',true);else status(ready?'Bulut ✓ canlı':'Bağlanıyor…')}
+addEventListener('online',netStatus);addEventListener('offline',netStatus);
+
+function accountSheet(){const me=S.users[ME]||{};
+  pushSheet({title:()=>'Hesabım',render(b){
+    b.innerHTML=`<div class="card"><b style="font-size:18px">${esc(me.name||'')}</b><div style="color:var(--mute)">${esc(ROLES[ROLE]||'')}${me.username?' · kullanıcı adı: '+esc(me.username):''}${OWNER&&OWNER.biz?'<br>'+esc(OWNER.biz):''}</div></div>
+<form id="pw" class="card"><h3>Şifremi değiştir</h3><label class="f"><span>Şu anki şifre</span><input name="o" type="password" required autocomplete="current-password"></label>
+<label class="f"><span>Yeni şifre (en az 6 karakter)</span><input name="n" type="password" minlength="6" required autocomplete="new-password"></label><button class="btn">Şifreyi değiştir</button></form>
+<button class="btn dn" id="lo" style="width:100%">Çıkış yap</button>`;
+    b.querySelector('#pw').onsubmit=async e=>{e.preventDefault();const f=e.target.elements;const u=auth.currentUser;
+      try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,f.o.value));await u.updatePassword(f.n.value);toast('Şifre değişti');e.target.reset()}
+      catch(err){toast(fbErr(err))}};
+    b.querySelector('#lo').onclick=async()=>{if(await ask('Bu cihazda oturum kapatılsın mı?','Çıkış yap'))auth.signOut()};
+  }});
+}
+
+/* ---------- ekip (sadece patron) ---------- */
+function subTeam(el){
+  const list=Object.values(S.users).sort((a,b)=>(b.role==='patron')-(a.role==='patron')||(b.active?1:0)-(a.active?1:0)||cmp(a.name||'',b.name||''));
+  el.innerHTML=`<div class="card"><div class="row" style="align-items:center"><h3 style="flex:1">Ekip</h3><button class="btn sm" id="nu">+ Kişi ekle</button></div>
+<p style="color:var(--mute);margin-top:4px">Satış elemanı ve şoför satış, tahsilat ve teslimat girebilir; müşteri ekleyebilir. Silme, fiyat değiştirme, alımlar, tedarikçiler ve raporlar sadece sizde.</p>
+${list.map(u=>`<button class="li" data-u="${esc(u.id)}"><span class="t">${esc(u.name||'')}${u.active?'':' <small style="color:var(--pink)">(kapalı)</small>'}</span><span class="s">${esc(ROLES[u.role]||u.role)}${u.username?' · '+esc(u.username):''}</span></button>`).join('')||'<p class="empty">Henüz kimse yok.</p>'}</div>`;
+  el.querySelector('#nu').onclick=()=>userForm(null);
+  el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const id=b.dataset.u;if(id!==ME&&S.users[id].role!=='patron')userForm(id)});
+}
+function userForm(id){
+  const u=id?{...S.users[id]}:{role:'satis',active:true};
+  pushSheet({title:()=>id?'Ekip üyesi':'Yeni ekip üyesi',render(b){
+    b.innerHTML=`<form id="fm"><label class="f"><span>Ad soyad *</span><input name="name" required value="${esc(u.name)}"></label>
+${id?`<p style="color:var(--mute)">Kullanıcı adı: <b>${esc(u.username||'')}</b></p>`:`<label class="f"><span>Kullanıcı adı * (küçük harf, rakam, nokta)</span><input name="un" required pattern="[a-z0-9._]{3,30}" autocapitalize="none" placeholder="örn: ahmet"></label>
+<label class="f"><span>Şifre * (en az 6 karakter)</span><input name="pw" required minlength="6" autocomplete="new-password"></label>`}
+<label class="f"><span>Görevi</span><select name="role">${opt('satis','Satış elemanı',u.role==='satis')}${opt('sofor','Şoför',u.role==='sofor')}</select></label>
+${id?`<label class="f" style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="active" ${u.active?'checked':''} style="width:22px;height:22px"><span>Giriş yapabilsin</span></label>
+<p style="color:var(--mute);font-size:14px">Şifresini unutan kişiyi kapatıp yeni bir kullanıcı adıyla tekrar ekleyebilirsiniz. Girdiği kayıtlar silinmez.</p>`:''}
+<div class="gerr" id="ge"></div><button class="btn" style="width:100%">Kaydet</button></form>`;
+    b.querySelector('#fm').onsubmit=async e=>{e.preventDefault();const f=e.target.elements;const ge=b.querySelector('#ge');busy(e.target,true);
+      try{
+        if(id){await db.collection('users').doc(id).update({name:f.name.value.trim(),role:f.role.value,active:f.active.checked});toast('Kaydedildi');popSheet();return}
+        const un=f.un.value.trim().toLowerCase();if(!/^[a-z0-9._]{3,30}$/.test(un))throw{code:'invalid-email'};
+        const sec=firebase.apps.find(a=>a.name==='ekip')||firebase.initializeApp(CFG,'ekip');
+        if(window.FIREBASE_EMULATOR&&!sec._emu){sec.auth().useEmulator('http://127.0.0.1:9099');sec._emu=1}
+        await sec.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
+        const cr=await sec.auth().createUserWithEmailAndPassword(toEmail(un),f.pw.value);
+        await db.collection('users').doc(cr.user.uid).set({name:f.name.value.trim(),username:un,role:f.role.value,active:true,createdAt:Date.now(),by:ME});
+        await sec.auth().signOut();
+        popSheet();await ask(`${f.name.value.trim()} eklendi. Giriş bilgileri: kullanıcı adı "${un}", şifre "${f.pw.value}". Bunu kendisine iletin.`,'Tamam');
+      }catch(err){console.error(err);ge.textContent=fbErr(err);busy(e.target,false)}};
+  }});
+}
+
+/* ---------- telefona kurma ---------- */
+let INST=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e});
+function subInst(el){
+  el.innerHTML=`<div class="card"><h3>Uygulamayı telefona kur</h3>
+${INST?'<button class="btn" id="ib" style="margin:8px 0 14px">Uygulamayı yükle</button>':''}
+<p><b>iPhone:</b> Bu sayfayı Safari'de açın, alttaki Paylaş düğmesine basın, "Ana Ekrana Ekle"yi seçin.</p>
+<p><b>Android:</b> Chrome'da sağ üstteki üç noktaya basın, "Uygulamayı yükle" veya "Ana ekrana ekle"yi seçin.</p>
+<p><b>Bilgisayar:</b> Chrome veya Edge adres çubuğunun sağındaki yükle simgesine basın.</p>
+<p style="color:var(--mute)">İnternet gidince de kayıt girebilirsiniz. Kayıtlar telefonda bekler, bağlantı gelince buluta gider.</p></div>`;
+  const b=el.querySelector('#ib');if(b)b.onclick=async()=>{INST.prompt();await INST.userChoice;INST=null;subInst(el)};
+}
+
+/* ---------- başlat ---------- */
+const CFG=window.FIREBASE_CONFIG;
+if(!window.firebase||!CFG||!CFG.apiKey||/BURAYA/.test(CFG.apiKey)){status('Kurulum bekleniyor',true);
+  showGate('<h2>Kurulum bekleniyor</h2><p>Bu uygulamanın Firebase ayarları henüz girilmedi. Kurulum bitince bu sayfa giriş ekranını gösterecek.</p>')}
+else{
+  firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.firestore();
+  if(window.FIREBASE_EMULATOR){auth.useEmulator('http://127.0.0.1:9099');db.useEmulator('127.0.0.1',8080)}
+  db.enablePersistence({synchronizeTabs:true}).catch(e=>console.warn('offline',e&&e.code));
+  auth.onAuthStateChanged(u=>{
+    subs.forEach(f=>f());subs=[];
+    if(!u){if(ME){ME='';ROLE='';OWNER=null;ready=false;for(const k in S)S[k]={};$('#acct').hidden=true;closeAll();derive();view='home';mount()}status('Giriş yapılmadı',true);
+      db.collection('settings').doc('owner').get().then(o=>o.exists?gateLogin():gateSetup(),()=>gateLogin());return}
+    enter(u);
+  });
+}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
