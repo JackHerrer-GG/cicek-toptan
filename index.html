@@ -249,7 +249,7 @@ const isP=()=>ROLE==='patron';const isU=()=>ROLE==='urun';const canProd=()=>isP(
 const ROLES={patron:'Admin',urun:'Ürün sorumlusu',satis:'Satış elemanı',sofor:'Şoför'};
 const done=s=>s.status!=='order';
 /* Hareketler haftalık belgelerde durur: her kişi kendi belgesine yazar (hafta__kişi).
-   Alım ve tedarikçi ödemeleri sadece patronun görebildiği ayrı belgelerde (pdays). */
+   Alım ve tedarikçi ödemeleri ayrı belgelerde (pdays): admin ve ürün sorumlusu görür, ödemeyi sadece admin girer. */
 const KINDS=['sales','payments','moves','deliveries'],PKINDS=['purchases','spayments'];
 
 function derive(){
@@ -653,9 +653,9 @@ function supplierDetail(id){
   pushSheet({detail:true,title:()=>(S.suppliers[id]||{}).name||'Tedarikçi',render(b){
     const c=S.suppliers[id];if(!c){b.innerHTML='<p class="empty">Silinmiş.</p>';return}const rows=sledger(id).slice(-40);
     b.innerHTML=`<div class="bal"><small style="color:var(--mute)">Bu tedarikçiye borcum</small><div class="big">${tl(SB[id]||0)}</div><span style="color:var(--mute);font-size:14px">${esc([c.phone,c.note].filter(Boolean).join(' · '))}</span></div>
-<div class="qa"><button class="btn" id="a">+ Alım gir</button><button class="btn pk" id="p">Ödeme yap</button><button class="btn gh" id="e">Düzenle</button></div>
+<div class="qa"><button class="btn" id="a">+ Alım gir</button>${isP()?'<button class="btn pk" id="p">Ödeme yap</button>':''}<button class="btn gh" id="e">Düzenle</button></div>
 <div class="card"><h3>Hesap ekstresi</h3>${rows.length?`<table class="led stack"><thead><tr><th>Tarih</th><th>Açıklama</th><th class="n">Borç</th><th class="n">Ödeme</th><th class="n">Bakiye</th></tr></thead><tbody>${rows.map((r,k)=>`<tr class="${r.ref?'cl':''}" data-k="${k}"><td>${fdateS(r.date)}</td><td>${esc(r.desc)}</td><td class="n">${r.debit?tl(r.debit):''}</td><td class="n">${r.credit?tl(r.credit):''}</td><td class="n"><b>${tl(r.bal)}</b></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Henüz hareket yok.</p>'}</div>`;
-    b.querySelector('#a').onclick=()=>tradeForm('buy',{sid:id});b.querySelector('#p').onclick=()=>payForm('sup',id);b.querySelector('#e').onclick=()=>supplierForm(id);
+    b.querySelector('#a').onclick=()=>tradeForm('buy',{sid:id});if(b.querySelector('#p'))b.querySelector('#p').onclick=()=>payForm('sup',id);b.querySelector('#e').onclick=()=>supplierForm(id);
     const tb=b.querySelector('tbody');if(tb)tb.onclick=e=>{const tr=e.target.closest('tr[data-k]');if(!tr)return;const r=rows[+tr.dataset.k];if(r.ref)tradeDetail(r.kind==='spay'?'spayments':'purchases',r.ref)};
   }});
 }
@@ -701,8 +701,8 @@ function vHome(){
   main.innerHTML=`<section class="hero"><div class="in"><small>${new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})} · bugünkü satış</small><div class="big">${tl(todayS)}</div><small>Bugün kasaya giren: ${tl(todayC)}</small></div></section>
 ${fresh&&isP()?`<div class="card" style="border-color:var(--pink)"><h3>Defterden sisteme geçiş — 3 adım</h3><ol style="margin:0 0 12px;padding-left:20px"><li><b>Ürünlerinizi ekleyin</b> (hazır çiçek listesini tek dokunuşla yükleyebilirsiniz)</li><li><b>Müşterilerinizi</b> defterdeki borçlarıyla aktarın</li><li>Artık her satışı <b>+ Satış</b> ile girin; bakiye, stok, rapor kendiliğinden tutulur</li></ol><div class="row"><button class="btn" id="seed">Hazır çiçek listesini yükle</button><button class="btn gh" id="bc">Müşterileri aktar</button></div></div>`:''}
 ${fresh2?'<div class="warnbox">Ürün listesi henüz boş. Admin ürünleri ekleyince satış girebilirsiniz.</div>':''}
-<div class="kpis"><div class="kpi"><small>Bu ay satış</small><b>${tl(monthS)}</b></div><div class="kpi"><small>Toplam alacak</small><b class="neg">${tl(recv)}</b></div><div class="kpi"><small>Geciken alacak</small><b>${tl(ods.reduce((a,x)=>a+x.v,0))}</b><small>${ods.length} müşteri</small></div>${isP()?`<div class="kpi"><small>Tedarikçilere borç</small><b>${tl(debt)}</b></div>`:''}</div>
-<div class="qa"><button class="btn pk" data-a="sale">+ Satış</button><button class="btn" data-a="pay">Tahsilat al</button>${isP()?'<button class="btn gh" data-a="buy">Alım gir</button>':''}<button class="btn gh" data-a="ord">Ön sipariş</button><button class="btn gh" data-a="rem">Hatırlatma</button></div>
+<div class="kpis"><div class="kpi"><small>Bu ay satış</small><b>${tl(monthS)}</b></div><div class="kpi"><small>Toplam alacak</small><b class="neg">${tl(recv)}</b></div><div class="kpi"><small>Geciken alacak</small><b>${tl(ods.reduce((a,x)=>a+x.v,0))}</b><small>${ods.length} müşteri</small></div>${canProd()?`<div class="kpi"><small>Tedarikçilere borç</small><b>${tl(debt)}</b></div>`:''}</div>
+<div class="qa"><button class="btn pk" data-a="sale">+ Satış</button><button class="btn" data-a="pay">Tahsilat al</button>${canProd()?'<button class="btn gh" data-a="buy">Alım gir</button>':''}<button class="btn gh" data-a="ord">Ön sipariş</button><button class="btn gh" data-a="rem">Hatırlatma</button></div>
 <div class="card"><h3>Yaklaşan özel günler</h3><div class="days">${sp.map(x=>`<div class="day"><b>${x.left}</b><span>gün · ${esc(x.n)}</span><br><small style="color:var(--mute)">${fdateS(x.d)}</small></div>`).join('')}</div>${sp[0]&&sp[0].left<=30?`<p style="margin:10px 0 0;font-size:14px;color:var(--mute)">${esc(sp[0].n)} yaklaşıyor: ön siparişleri toplayıp tedarikçi siparişini erken verin.</p>`:''}</div>
 ${rem.length?`<div class="card"><h3>Hatırlatmalar</h3><div class="list">${rem.map(r=>`<div class="it"><input type="checkbox" data-r="${esc(r.id)}" style="width:24px;min-height:24px;flex:none" aria-label="Tamamlandı"><span class="m"><span class="t">${esc(r.text)}</span><span class="s">${r.date<t?'<span class="tag p">gecikti</span> ':''}${fdate(r.date)}${r.cid?' · '+esc(cname(r.cid)):''}</span></span></div>`).join('')}</div></div>`:''}
 ${orders.length?`<div class="card"><h3>Bekleyen ön siparişler<span class="sp"></span><span class="tag">${orders.length}</span></h3><div class="list">${orders.slice(0,10).map(s=>`<button class="it" data-o="${esc(s.id)}"><span class="av">${esc(ini(cname(s.cid)))}</span><span class="m"><span class="t">${esc(cname(s.cid))}</span><span class="s">${s.date<t?'<span class="tag p">tarihi geçti</span> ':''}${fdate(s.date)} · ${esc((s.items||[]).map(i=>num(i.qty)+' '+i.name).join(', '))}</span></span><span class="r">${tl(s.total)}</span></button>`).join('')}</div></div>`:''}
@@ -819,10 +819,10 @@ ${mv.length?`<p style="margin:10px 0 0;color:var(--mute)">Fire: ${esc(mv.map(m=>
 }
 function subSup(el){
   const L=sups();
-  el.innerHTML=`<div class="row" style="margin-bottom:12px"><h2 style="flex:1;font-size:22px">Tedarikçiler</h2>${isP()?'<button class="btn gh sm" id="pa">Alım gir</button>':''}<button class="btn sm" id="ns">+ Tedarikçi</button></div>
-<div class="card" style="padding:4px 12px">${L.length?`<div class="list">${L.map(c=>`<button class="it" data-s="${esc(c.id)}"><span class="av">${esc(ini(c.name))}</span><span class="m"><span class="t">${esc(c.name)}</span><span class="s">${esc(c.phone||'')}</span></span><span class="r">${!isP()?'':(SB[c.id]||0)>0?`<span class="neg">${tl(SB[c.id])}</span><small>borcum</small>`:'<span class="pos">Borç yok</span>'}</span></button>`).join('')}</div>`:'<p class="empty">Sera, mezat ya da ithalatçı firmalarınızı ekleyin. Alım girdiğinizde stok otomatik artar.</p>'}</div>`;
+  el.innerHTML=`<div class="row" style="margin-bottom:12px"><h2 style="flex:1;font-size:22px">Tedarikçiler</h2>${canProd()?'<button class="btn gh sm" id="pa">Alım gir</button>':''}<button class="btn sm" id="ns">+ Tedarikçi</button></div>
+<div class="card" style="padding:4px 12px">${L.length?`<div class="list">${L.map(c=>`<button class="it" data-s="${esc(c.id)}"><span class="av">${esc(ini(c.name))}</span><span class="m"><span class="t">${esc(c.name)}</span><span class="s">${esc(c.phone||'')}</span></span><span class="r">${!canProd()?'':(SB[c.id]||0)>0?`<span class="neg">${tl(SB[c.id])}</span><small>borcum</small>`:'<span class="pos">Borç yok</span>'}</span></button>`).join('')}</div>`:'<p class="empty">Sera, mezat ya da ithalatçı firmalarınızı ekleyin. Alım girdiğinizde stok otomatik artar.</p>'}</div>`;
   $('#ns').onclick=()=>supplierForm(null);if($('#pa'))$('#pa').onclick=()=>tradeForm('buy');
-  el.onclick=e=>{const b=e.target.closest('[data-s]');if(b&&b.closest('.list'))isP()?supplierDetail(b.dataset.s):supplierForm(b.dataset.s)};
+  el.onclick=e=>{const b=e.target.closest('[data-s]');if(b&&b.closest('.list'))canProd()?supplierDetail(b.dataset.s):supplierForm(b.dataset.s)};
 }
 const csv=rows=>'﻿'+rows.map(r=>r.map(v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\r\n');
 const n2=v=>String(r2(P(v))).replace('.',',');
@@ -914,7 +914,7 @@ async function enter(u){
     ROLE=me.role}
   ME=u.uid;kicked=false;hideGate();if(OWNER.biz)document.title=OWNER.biz+' · Çiçek Toptan';
   const ac=$('#acct');ac.hidden=false;ac.onclick=accountSheet;
-  const cols=['customers','products','reminders','users','days'].concat(isP()?['suppliers','pdays']:isU()?['suppliers']:[]);const pend=new Set(cols);
+  const cols=['customers','products','reminders','users','days'].concat(isP()||isU()?['suppliers','pdays']:[]);const pend=new Set(cols);
   let to=setTimeout(()=>status('Bağlantı bekleniyor',true),10000);
   view='home';mount();
   for(const c of cols){
@@ -948,7 +948,7 @@ function accountSheet(){const me=S.users[ME]||{};
 function subTeam(el){
   const list=Object.values(S.users).sort((a,b)=>(b.role==='patron')-(a.role==='patron')||(b.active?1:0)-(a.active?1:0)||cmp(a.name||'',b.name||''));
   el.innerHTML=`<div class="card"><div class="row" style="align-items:center"><h3 style="flex:1">Ekip</h3><button class="btn sm" id="nu">+ Kişi ekle</button></div>
-<p style="color:var(--mute);margin-top:4px">Satış elemanı ve şoför satış, tahsilat ve teslimat girebilir; müşteri ekleyebilir. Ürün sorumlusu bunlara ek olarak ürün ve tedarikçi ekler, fiyat yazar, sayım yapar; girilmiş kayıtları değiştiremez. Silme, alımlar ve raporlar sadece sizde.</p>
+<p style="color:var(--mute);margin-top:4px">Satış elemanı ve şoför satış, tahsilat ve teslimat girebilir; müşteri ekleyebilir. Ürün sorumlusu bunlara ek olarak ürün ve tedarikçi ekler, fiyat yazar, alım girer, tedarikçi borçlarını görür, sayım yapar; girilmiş kayıtları değiştiremez. Silme, alımlar ve raporlar sadece sizde.</p>
 ${list.map(u=>`<button class="li" data-u="${esc(u.id)}"><span class="t">${esc(u.name||'')}${u.active?'':' <small style="color:var(--pink)">(kapalı)</small>'}</span><span class="s">${esc(ROLES[u.role]||u.role)}${u.username?' · '+esc(u.username):''}</span></button>`).join('')||'<p class="empty">Henüz kimse yok.</p>'}</div>`;
   el.querySelector('#nu').onclick=()=>userForm(null);
   el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const id=b.dataset.u;if(id!==ME&&S.users[id].role!=='patron')userForm(id)});

@@ -75,8 +75,7 @@ service cloud.firestore {
       allow delete: if isPatron();
     }
 
-    // Tedarikçiler: patron ve ürün sorumlusu (borç bilgisi sadece patronda).
-    // Alımlar ve tedarikçi ödemeleri: sadece patron.
+    // Tedarikçiler: patron ve ürün sorumlusu (devir borcunu sadece patron yazar).
     match /suppliers/{id} {
       allow read: if isPatron() || isUrun();
       allow create: if isPatron() || (isUrun() && request.resource.data.get('opening', 0) == 0);
@@ -84,6 +83,16 @@ service cloud.firestore {
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['opening', 'since']));
       allow delete: if isPatron();
     }
-    match /pdays/{docId}  { allow read, write: if isPatron(); }
+    // Alımlar ve tedarikçi ödemeleri. Ürün sorumlusu: hepsini görür, kendi
+    // haftalık belgesine sadece alım ekler; ödeme giremez, silemez, değiştiremez.
+    match /pdays/{docId} {
+      allow read: if isPatron() || isUrun();
+      allow create: if isPatron() || (isUrun() && ownWeekDoc(docId)
+        && request.resource.data.keys().hasOnly(['purchases']));
+      allow update: if isPatron() || (isUrun() && ownWeekDoc(docId)
+        && request.resource.data.keys().hasOnly(['purchases'])
+        && keepsKeys('purchases') && noEdits('purchases'));
+      allow delete: if isPatron();
+    }
   }
 }
