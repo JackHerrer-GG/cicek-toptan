@@ -820,7 +820,7 @@ ${mv.length?`<p style="margin:10px 0 0;color:var(--mute)">Fire: ${esc(mv.map(m=>
 function subSup(el){
   const L=sups();
   el.innerHTML=`<div class="row" style="margin-bottom:12px"><h2 style="flex:1;font-size:22px">Tedarikçiler</h2>${canProd()?'<button class="btn gh sm" id="pa">Alım gir</button>':''}<button class="btn sm" id="ns">+ Tedarikçi</button></div>
-<div class="card" style="padding:4px 12px">${L.length?`<div class="list">${L.map(c=>`<button class="it" data-s="${esc(c.id)}"><span class="av">${esc(ini(c.name))}</span><span class="m"><span class="t">${esc(c.name)}</span><span class="s">${esc(c.phone||'')}</span></span><span class="r">${!canProd()?'':(SB[c.id]||0)>0?`<span class="neg">${tl(SB[c.id])}</span><small>borcum</small>`:'<span class="pos">Borç yok</span>'}</span></button>`).join('')}</div>`:'<p class="empty">Sera, mezat ya da ithalatçı firmalarınızı ekleyin. Alım girdiğinizde stok otomatik artar.</p>'}</div>`;
+${pdaysOff?'<div class="warnbox" style="margin-bottom:12px">Alımlar ve tedarikçi borçları şu an kapalı. Admin\'in Firebase\'deki güncel kuralları yayınlaması gerekiyor.</div>':''}<div class="card" style="padding:4px 12px">${L.length?`<div class="list">${L.map(c=>`<button class="it" data-s="${esc(c.id)}"><span class="av">${esc(ini(c.name))}</span><span class="m"><span class="t">${esc(c.name)}</span><span class="s">${esc(c.phone||'')}</span></span><span class="r">${!canProd()?'':(SB[c.id]||0)>0?`<span class="neg">${tl(SB[c.id])}</span><small>borcum</small>`:'<span class="pos">Borç yok</span>'}</span></button>`).join('')}</div>`:'<p class="empty">Sera, mezat ya da ithalatçı firmalarınızı ekleyin. Alım girdiğinizde stok otomatik artar.</p>'}</div>`;
   $('#ns').onclick=()=>supplierForm(null);if($('#pa'))$('#pa').onclick=()=>tradeForm('buy');
   el.onclick=e=>{const b=e.target.closest('[data-s]');if(b&&b.closest('.list'))canProd()?supplierDetail(b.dataset.s):supplierForm(b.dataset.s)};
 }
@@ -867,7 +867,7 @@ const gate=$('#gate'),gbox=$('#gbox');
 function showGate(html,bind){gate.hidden=false;document.body.classList.add('lock');gbox.innerHTML=html;bind&&bind(gbox)}
 function hideGate(){gate.hidden=true;document.body.classList.remove('lock')}
 const busy=(f,on)=>{const b=f.querySelector('button.btn');if(b){b.disabled=on;b.style.opacity=on?.6:1}};
-let OWNER=null,subs=[],kicked=false;
+let OWNER=null,subs=[],kicked=false,pdaysOff=false;
 
 function gateLogin(msg){
   showGate(`<h2>Giriş yap</h2><p>${esc(msg||'Size verilen kullanıcı adı ve şifreyle girin. Admin e-posta adresiyle girer.')}</p>
@@ -912,7 +912,7 @@ async function enter(u){
   else{let me=null;try{const d=await db.collection('users').doc(u.uid).get();me=d.exists?d.data():null}catch(e){console.error(e)}
     if(!me||!me.active||!ROLES[me.role]||me.role==='patron'){gateMsg('Hesabınız kapalı','Bu hesapla giriş izni yok. Adminden hesabınızı açmasını isteyin.','Çıkış yap');return}
     ROLE=me.role}
-  ME=u.uid;kicked=false;hideGate();if(OWNER.biz)document.title=OWNER.biz+' · Çiçek Toptan';
+  ME=u.uid;kicked=false;pdaysOff=false;hideGate();if(OWNER.biz)document.title=OWNER.biz+' · Çiçek Toptan';
   const ac=$('#acct');ac.hidden=false;ac.onclick=accountSheet;
   const cols=['customers','products','reminders','users','days'].concat(isP()||isU()?['suppliers','pdays']:[]);const pend=new Set(cols);
   let to=setTimeout(()=>status('Bağlantı bekleniyor',true),10000);
@@ -924,7 +924,8 @@ async function enter(u){
       if(pend.has(c)&&!snap.metadata.fromCache)pend.delete(c);
       if(!pend.size){clearTimeout(to);ready=true;netStatus()}else if(snap.metadata.fromCache&&!navigator.onLine){ready=true;netStatus()}
       schedule()},
-    e=>{clearTimeout(to);console.error(c,e);status(e.code==='permission-denied'?'Yetki hatası':'Bağlantı hatası',true);
+    e=>{if(c==='pdays'&&!isP()&&e.code==='permission-denied'){pdaysOff=true;S.pdays={};pend.delete(c);if(!pend.size){clearTimeout(to);ready=true;netStatus()}schedule();return}
+      clearTimeout(to);console.error(c,e);status(e.code==='permission-denied'?'Yetki hatası':'Bağlantı hatası',true);
       if(e.code==='permission-denied'&&!isP()&&!kicked){kicked=true;db.collection('users').doc(u.uid).get().then(d=>{const v=d.exists&&d.data();if(!v||!v.active||v.role!==ROLE)auth.signOut();else kicked=false},()=>auth.signOut())}}));
   }
 }
