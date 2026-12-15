@@ -6,6 +6,7 @@
 <title>Çiçek Toptan CRM</title>
 <meta name="description" content="Çiçek toptancıları için müşteri ve cari hesap takip uygulaması. Çiçekçi müşterileri, veresiye bakiyeleri, satışlar, ön siparişler, tahsilatlar, stok, fire ve tedarikçi alımları tek yerde tutulur. Yeşil ve pembe tonlarda, telefona uygun, alt menülü bir iş uygulaması; bir CRM ve ön muhasebe defteri gibi çalışır.">
 <meta name="theme-color" content="#f2f2f7">
+<meta name="color-scheme" content="light">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -17,7 +18,7 @@
 <script src="config.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f8f5,#0f1a15);--card:light-dark(#fff,#16241d);--ink:light-dark(#14231b,#e8f0ea);--mute:light-dark(#5d6f64,#9db0a4);--line:light-dark(#e2e9e3,#24372c);--leaf:light-dark(#1d5a3f,#5fc08f);--leafbg:light-dark(#1d5a3f,#123826);--pink:light-dark(#d9325e,#ff6f93);--pinkbg:light-dark(#fde8ee,#3a1622);--warn:light-dark(#b45a00,#ffb24d);--warnbg:light-dark(#fff2e0,#3a2a12);--ok:light-dark(#18794e,#5fd59a);--okbg:light-dark(#e4f5ec,#13321f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
 body.lock{overflow:hidden}
@@ -161,56 +162,58 @@ label.f>span{display:block;margin-bottom:4px;color:var(--mute)}
 </nav>
 
 <style>
-/* ---- ferah, Apple tarzı görünüm ---- */
-:root{--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--mute:light-dark(#8e8e93,#98989f);--line:light-dark(#e5e5ea,#38383a);
---leaf:light-dark(#007aff,#0a84ff);--leafbg:light-dark(#fff,#1c1c1e);--pink:light-dark(#ff3b30,#ff453a);--pinkbg:light-dark(#fff1f0,#3a1715);--ok:light-dark(#34c759,#30d158);--okbg:light-dark(#eef5ff,#0d2440)}
-body{font:15px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
-.top{background:light-dark(rgba(255,255,255,.82),rgba(28,28,30,.82));-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:var(--ink);border-bottom:.5px solid var(--line);padding:10px 16px}
-.top h1{font-size:17px;font-weight:600;gap:8px}.top svg{width:22px;height:22px}
+/* ---- sade siyah-beyaz, her zaman açık mod ---- */
+:root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mute:#8e8e93;--line:#e5e5ea;--leaf:#1c1c1e;--leafbg:#fff;--pink:#d70015;--pinkbg:#fff1f0;--ok:#1c1c1e;--okbg:#ececf0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+.top{background:rgba(255,255,255,.85);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:var(--ink);border-bottom:.5px solid var(--line);padding:10px 16px}
+.top h1{font-size:16px;font-weight:600;gap:8px}.top svg{width:20px;height:20px}
 .st{background:transparent;color:var(--mute);border:0;font-size:12px;font-weight:500}
 .st.err{background:var(--pinkbg);color:var(--pink)}
-.acct{width:32px;height:32px;font-size:13px;font-weight:600;background:var(--bg);color:var(--leaf);border:.5px solid var(--line)}
-main h2{font-size:22px!important;font-weight:700;letter-spacing:-.02em}
-.hero{background:transparent;color:var(--ink);border:0;padding:12px 16px 4px}
+.acct{width:30px;height:30px;font-size:13px;font-weight:600;background:#1c1c1e;color:#fff;border:0}
+main h2{font-size:18px!important;font-weight:600;letter-spacing:-.01em}
+.hero{background:transparent;color:var(--ink);border:0;padding:10px 16px 2px}
 .hero small{color:var(--mute);opacity:1;font-size:13px}
-.hero .big{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:2px 0}
-.card{border-radius:12px;padding:16px;border:0;box-shadow:none}
-.card h3{font-size:13px;font-weight:600;margin-bottom:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.02em}
-.kpi{border-radius:12px;padding:12px 14px;border:0}
-.kpi b{font-size:19px;font-weight:600;letter-spacing:-.01em}
+.hero .big{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:2px 0}
+.card{border-radius:12px;padding:14px 16px;border:0;box-shadow:none}
+.card h3{font-size:12px;font-weight:600;margin-bottom:8px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.card li,.card p{font-size:14px}
+.kpi{border-radius:12px;padding:10px 14px;border:0}
+.kpi b{font-size:16px;font-weight:600;letter-spacing:-.01em}
 .kpi small{font-size:12px;color:var(--mute)}
-.kpi.hl{background:var(--card);color:var(--ink);border:0;border-left:0}.kpi.hl b{color:var(--leaf)}.kpi.hl small{color:var(--mute);opacity:1}
-.btn{border-radius:10px;font-weight:600;font-size:15px;min-height:44px;padding:10px 16px;border:0;background:var(--leaf);color:#fff}
-.btn.pk{background:var(--leaf);color:#fff}
-.btn.gh{border:0;color:var(--leaf);background:var(--okbg)}
+.kpi.hl{background:var(--card);color:var(--ink);border:0}.kpi.hl b{color:var(--ink)}.kpi.hl small{color:var(--mute);opacity:1}
+.btn{border-radius:10px;font-weight:500;font-size:15px;min-height:44px;padding:10px 16px;border:0;background:#1c1c1e;color:#fff}
+.btn.pk{background:#1c1c1e;color:#fff}
+.btn.gh{border:0;color:var(--ink);background:var(--okbg)}
 .btn.dn{border:0;background:var(--pinkbg);color:var(--pink)}
 .btn.sm{min-height:34px;font-size:14px;padding:6px 12px}
-.it{padding:11px 2px;border-color:var(--line)}
+.it{padding:10px 2px;border-color:var(--line)}
 .it .t{font-weight:500}.it .s{font-size:13px;color:var(--mute)}.it .r{font-weight:600}
-.av{width:34px;height:34px;border-radius:99px;font-size:13px;font-weight:600;background:var(--bg);color:var(--leaf)}
-input,select,textarea{border:.5px solid var(--line);border-radius:10px;min-height:44px;font-size:16px;background:var(--card)}
-input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--leaf) 35%,transparent);border-color:var(--leaf)}
+.av{width:32px;height:32px;border-radius:99px;font-size:13px;font-weight:600;background:var(--okbg);color:var(--ink)}
+input,select,textarea{border:.5px solid #d1d1d6;border-radius:10px;min-height:44px;font-size:16px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(28,28,30,.15);border-color:#1c1c1e}
 label.f{font-weight:500;font-size:13px;color:var(--mute)}
-.chip{border:0;background:var(--bg);color:var(--ink);font-weight:500;font-size:13px;min-height:32px;border-radius:99px}
-.chip.on,.chip[aria-pressed=true]{background:var(--leaf);color:#fff}
+.chip{border:0;background:var(--okbg);color:var(--ink);font-weight:500;font-size:13px;min-height:32px;border-radius:99px}
+.chip.on,.chip[aria-pressed=true]{background:#1c1c1e;color:#fff}
 .tag{font-weight:600}
-.day{background:var(--card);border:0;border-radius:12px;min-width:120px;padding:10px 12px}
-.day b{font-size:18px;font-weight:600;color:var(--ink)}
+.day{background:var(--card);border:0;border-radius:12px;min-width:116px;padding:8px 12px}
+.day b{font-size:16px;font-weight:600;color:var(--ink)}
 .day span{font-weight:500;color:var(--mute)}
-.bar i{height:8px;border-radius:4px;background:var(--leaf)}
-nav.bot{background:light-dark(rgba(249,249,249,.9),rgba(22,22,24,.9));-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
+.bar i{height:6px;border-radius:3px;background:#1c1c1e}
+nav.bot{background:rgba(249,249,249,.92);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
 nav.bot button{font-weight:500;font-size:10.5px;color:var(--mute)}
-nav.bot button.on,nav.bot button[aria-current]{color:var(--leaf)}
-nav.bot button.fab span.c{background:var(--leaf);color:#fff;width:42px;height:42px;margin-top:-14px;box-shadow:0 2px 10px rgba(0,122,255,.3)}
-.panel{border-radius:14px 14px 0 0}.panel header h2{font-size:17px;font-weight:600}
+nav.bot button.on,nav.bot button[aria-current]{color:var(--ink)}
+nav.bot button.fab span.c{background:#1c1c1e;color:#fff;width:42px;height:42px;margin-top:-14px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.panel{border-radius:14px 14px 0 0;background:var(--card)}.panel header h2{font-size:16px;font-weight:600}
 @media(min-width:760px){.panel{border-radius:14px}}
 .ln .nm{font-weight:500;font-size:14px}.ln input{border-radius:10px}
-.pchips button{border:0;background:var(--bg);border-radius:10px;font-weight:500;font-size:13px}
-.tot b{font-size:20px;font-weight:700}
+.pchips button{border:0;background:var(--okbg);color:var(--ink);border-radius:10px;font-weight:500;font-size:13px}
+.tot b{font-size:18px;font-weight:600}
 .warnbox{border-radius:10px;font-weight:500}
-.bal{border-radius:12px}.bal .big{font-size:26px;font-weight:700}
-.gbox{border-radius:14px;border:0}.gbox h2{font-size:22px;font-weight:700}
+.bal{border-radius:12px}.bal .big{font-size:22px;font-weight:600}
+.gbox{border-radius:14px;border:0}.gbox h2{font-size:20px;font-weight:600}
 .gbox input,.gbox select{border-radius:10px}
+.gbox .lnk{color:var(--ink);font-weight:500}
 .gerr{font-weight:500}
 </style>
 <script>
