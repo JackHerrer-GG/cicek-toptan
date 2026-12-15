@@ -75,7 +75,8 @@ service cloud.firestore {
       allow delete: if isPatron();
     }
 
-    // Sadece patron: tedarikçiler, alımlar ve tedarikçi ödemeleri.
+    // Tedarikçiler: patron ve ürün sorumlusu (borç bilgisi sadece patronda).
+    // Alımlar ve tedarikçi ödemeleri: sadece patron.
     match /suppliers/{id} {
       allow read: if isPatron() || isUrun();
       allow create: if isPatron() || (isUrun() && request.resource.data.get('opening', 0) == 0);
