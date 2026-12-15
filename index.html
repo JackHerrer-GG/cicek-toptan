@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Çiçek Toptan CRM</title>
 <meta name="description" content="Çiçek toptancıları için müşteri ve cari hesap takip uygulaması. Çiçekçi müşterileri, veresiye bakiyeleri, satışlar, ön siparişler, tahsilatlar, stok, fire ve tedarikçi alımları tek yerde tutulur. Yeşil ve pembe tonlarda, telefona uygun, alt menülü bir iş uygulaması; bir CRM ve ön muhasebe defteri gibi çalışır.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f2f2f7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -161,52 +161,56 @@ label.f>span{display:block;margin-bottom:4px;color:var(--mute)}
 </nav>
 
 <style>
-/* ---- sade, kurumsal görünüm ---- */
-:root{--bg:light-dark(#f4f5f7,#0f1218);--card:light-dark(#fff,#171b23);--ink:light-dark(#1d2430,#e6e9ef);--mute:light-dark(#667085,#98a2b3);--line:light-dark(#e3e6eb,#2a303b);
---leaf:light-dark(#3451b2,#8fa3f4);--leafbg:light-dark(#fff,#171b23);--pink:light-dark(#c2334d,#f0758c);--pinkbg:light-dark(#fbeaee,#3a1a22);--ok:light-dark(#1f7a4d,#5fcf95);--okbg:light-dark(#eef2fb,#1d2433)}
-body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
-.top{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);padding:10px 16px}
-.top h1{font-size:17px;font-weight:650;gap:8px}.top svg{width:22px;height:22px}
-.st{background:var(--bg);color:var(--mute);border:1px solid var(--line);font-size:12px;font-weight:500}
-.st.err{background:var(--pinkbg);color:var(--pink);border-color:transparent}
-.acct{width:34px;height:34px;font-size:14px;font-weight:600;background:var(--leaf);color:light-dark(#fff,#0f1218)}
-main h2{font-size:19px!important;font-weight:650}
-.hero{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);padding:8px 16px 16px}
+/* ---- ferah, Apple tarzı görünüm ---- */
+:root{--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--mute:light-dark(#8e8e93,#98989f);--line:light-dark(#e5e5ea,#38383a);
+--leaf:light-dark(#007aff,#0a84ff);--leafbg:light-dark(#fff,#1c1c1e);--pink:light-dark(#ff3b30,#ff453a);--pinkbg:light-dark(#fff1f0,#3a1715);--ok:light-dark(#34c759,#30d158);--okbg:light-dark(#eef5ff,#0d2440)}
+body{font:15px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+.top{background:light-dark(rgba(255,255,255,.82),rgba(28,28,30,.82));-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:var(--ink);border-bottom:.5px solid var(--line);padding:10px 16px}
+.top h1{font-size:17px;font-weight:600;gap:8px}.top svg{width:22px;height:22px}
+.st{background:transparent;color:var(--mute);border:0;font-size:12px;font-weight:500}
+.st.err{background:var(--pinkbg);color:var(--pink)}
+.acct{width:32px;height:32px;font-size:13px;font-weight:600;background:var(--bg);color:var(--leaf);border:.5px solid var(--line)}
+main h2{font-size:22px!important;font-weight:700;letter-spacing:-.02em}
+.hero{background:transparent;color:var(--ink);border:0;padding:12px 16px 4px}
 .hero small{color:var(--mute);opacity:1;font-size:13px}
-.hero .big{font-size:28px;font-weight:650;letter-spacing:-.01em;margin:2px 0}
-.card{border-radius:10px;padding:14px}
-.card h3{font-size:15px;font-weight:650;margin-bottom:8px}
-.kpi{border-radius:10px;padding:10px 12px}
-.kpi b{font-size:18px;font-weight:650;letter-spacing:0}
-.kpi small{font-size:12px}
-.kpi.hl{background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:3px solid var(--leaf)}.kpi.hl small{color:var(--mute);opacity:1}
-.btn{border-radius:8px;font-weight:600;font-size:15px;min-height:42px;padding:9px 14px}
-.btn.pk{background:var(--leaf);color:light-dark(#fff,#0f1218)}
-.btn.gh{border:1px solid var(--line);color:var(--ink);background:var(--card)}
-.btn.dn{border:1px solid var(--line);background:var(--card)}
-.btn.sm{min-height:34px;font-size:13px}
-.it{padding:10px 2px}
-.it .t{font-weight:600}.it .s{font-size:13px}.it .r{font-weight:650}
-.av{width:34px;height:34px;border-radius:8px;font-size:13px;font-weight:600}
-input,select,textarea{border:1px solid var(--line);border-radius:8px;min-height:42px;font-size:16px}
-label.f{font-weight:500;font-size:13px}
-.chip{border:1px solid var(--line);font-weight:500;font-size:13px;min-height:34px}
+.hero .big{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:2px 0}
+.card{border-radius:12px;padding:16px;border:0;box-shadow:none}
+.card h3{font-size:13px;font-weight:600;margin-bottom:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.02em}
+.kpi{border-radius:12px;padding:12px 14px;border:0}
+.kpi b{font-size:19px;font-weight:600;letter-spacing:-.01em}
+.kpi small{font-size:12px;color:var(--mute)}
+.kpi.hl{background:var(--card);color:var(--ink);border:0;border-left:0}.kpi.hl b{color:var(--leaf)}.kpi.hl small{color:var(--mute);opacity:1}
+.btn{border-radius:10px;font-weight:600;font-size:15px;min-height:44px;padding:10px 16px;border:0;background:var(--leaf);color:#fff}
+.btn.pk{background:var(--leaf);color:#fff}
+.btn.gh{border:0;color:var(--leaf);background:var(--okbg)}
+.btn.dn{border:0;background:var(--pinkbg);color:var(--pink)}
+.btn.sm{min-height:34px;font-size:14px;padding:6px 12px}
+.it{padding:11px 2px;border-color:var(--line)}
+.it .t{font-weight:500}.it .s{font-size:13px;color:var(--mute)}.it .r{font-weight:600}
+.av{width:34px;height:34px;border-radius:99px;font-size:13px;font-weight:600;background:var(--bg);color:var(--leaf)}
+input,select,textarea{border:.5px solid var(--line);border-radius:10px;min-height:44px;font-size:16px;background:var(--card)}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--leaf) 35%,transparent);border-color:var(--leaf)}
+label.f{font-weight:500;font-size:13px;color:var(--mute)}
+.chip{border:0;background:var(--bg);color:var(--ink);font-weight:500;font-size:13px;min-height:32px;border-radius:99px}
+.chip.on,.chip[aria-pressed=true]{background:var(--leaf);color:#fff}
 .tag{font-weight:600}
-.day{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-width:120px;padding:8px 12px}
-.day b{font-size:18px;font-weight:650;color:var(--ink)}
+.day{background:var(--card);border:0;border-radius:12px;min-width:120px;padding:10px 12px}
+.day b{font-size:18px;font-weight:600;color:var(--ink)}
 .day span{font-weight:500;color:var(--mute)}
-.bar i{height:10px;border-radius:5px}
-nav.bot button{font-weight:500;font-size:11px}
-nav.bot button.fab span.c{background:var(--leaf);color:light-dark(#fff,#0f1218);width:42px;height:42px;margin-top:-14px;box-shadow:0 2px 8px rgba(30,40,80,.25)}
-.panel{border-radius:14px 14px 0 0}.panel header h2{font-size:16px;font-weight:650}
+.bar i{height:8px;border-radius:4px;background:var(--leaf)}
+nav.bot{background:light-dark(rgba(249,249,249,.9),rgba(22,22,24,.9));-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
+nav.bot button{font-weight:500;font-size:10.5px;color:var(--mute)}
+nav.bot button.on,nav.bot button[aria-current]{color:var(--leaf)}
+nav.bot button.fab span.c{background:var(--leaf);color:#fff;width:42px;height:42px;margin-top:-14px;box-shadow:0 2px 10px rgba(0,122,255,.3)}
+.panel{border-radius:14px 14px 0 0}.panel header h2{font-size:17px;font-weight:600}
 @media(min-width:760px){.panel{border-radius:14px}}
-.ln .nm{font-weight:600;font-size:14px}.ln input{border-radius:8px}
-.pchips button{border:1px solid var(--line);border-radius:8px;font-weight:500;font-size:13px}
-.tot b{font-size:20px;font-weight:650}
-.warnbox{border-radius:8px;font-weight:500}
-.bal{border-radius:10px}.bal .big{font-size:24px;font-weight:650}
-.gbox{border-radius:12px}.gbox h2{font-size:20px;font-weight:650}
-.gbox input,.gbox select{border-radius:8px}
+.ln .nm{font-weight:500;font-size:14px}.ln input{border-radius:10px}
+.pchips button{border:0;background:var(--bg);border-radius:10px;font-weight:500;font-size:13px}
+.tot b{font-size:20px;font-weight:700}
+.warnbox{border-radius:10px;font-weight:500}
+.bal{border-radius:12px}.bal .big{font-size:26px;font-weight:700}
+.gbox{border-radius:14px;border:0}.gbox h2{font-size:22px;font-weight:700}
+.gbox input,.gbox select{border-radius:10px}
 .gerr{font-weight:500}
 </style>
 <script>
@@ -239,7 +243,7 @@ const S={customers:{},products:{},suppliers:{},reminders:{},users:{},days:{},pda
 let D={sales:[],payments:[],purchases:[],spayments:[],moves:[]};
 let B={},SB={},ST={},LAST={},FREQ={},db=null,auth=null,ready=false,ME='',ROLE='';
 const isP=()=>ROLE==='patron';const isU=()=>ROLE==='urun';const canProd=()=>isP()||isU();
-const ROLES={patron:'Patron',urun:'Ürün sorumlusu',satis:'Satış elemanı',sofor:'Şoför'};
+const ROLES={patron:'Admin',urun:'Ürün sorumlusu',satis:'Satış elemanı',sofor:'Şoför'};
 const done=s=>s.status!=='order';
 /* Hareketler haftalık belgelerde durur: her kişi kendi belgesine yazar (hafta__kişi).
    Alım ve tedarikçi ödemeleri sadece patronun görebildiği ayrı belgelerde (pdays). */
@@ -464,7 +468,7 @@ ${buy?'<span></span>':`<label class="f"><span>Durum</span><select id="stt">${opt
       b.querySelector('#pc').innerHTML=ps.length?ps.map(p=>`<button type="button" data-p="${esc(p.id)}">${esc(p.name)}<small>${buy?'alış '+tl(p.buy):tl(p.sell)} · stok ${num(ST[p.id]||0)} ${esc(p.unit)}</small></button>`).join(''):`<span class="empty" style="padding:6px">Ürün bulunamadı.</span>${canProd()?'<button type="button" id="np" class="btn gh sm">+ Yeni ürün ekle</button>':''}`;
       const np=b.querySelector('#np');if(np)np.onclick=()=>productForm(null,pid=>{addLine(pid)})};
     const addLine=pid=>{const p=S.products[pid];if(!p)return;const ex=st.items.find(i=>i.pid===pid);if(ex)ex.qty=P(ex.qty)+1;else{let price=buy?P(p.buy):P(p.sell);if(!buy&&st.cid){const lp=lastPrice(st.cid,pid);if(lp!=null)price=lp}st.items.push({pid,name:p.name,unit:p.unit,qty:1,price,cost:P(p.buy)})}};
-    const lines=()=>{const el=b.querySelector('#lines');el.innerHTML=st.items.length?st.items.map((i,k)=>`<div class="ln"><span class="nm">${esc(i.name)}<small>${esc(i.unit)} · <span data-lt="${k}"></span></small></span><input type="text" inputmode="decimal" autocomplete="off" data-q="${k}" value="${esc(i.qty)}" aria-label="Miktar"><input type="text" inputmode="decimal" autocomplete="off" data-pr="${k}" value="${esc(i.price)}" aria-label="Birim fiyat"${canProd()?'':' readonly title="Fiyatı sadece patron değiştirir"'}><button type="button" class="x" data-x="${k}" aria-label="Kaldır">✕</button></div>`).join(''):'<p class="empty">Sepet boş. Yukarıdan ürüne dokunun.</p>';totals()};
+    const lines=()=>{const el=b.querySelector('#lines');el.innerHTML=st.items.length?st.items.map((i,k)=>`<div class="ln"><span class="nm">${esc(i.name)}<small>${esc(i.unit)} · <span data-lt="${k}"></span></small></span><input type="text" inputmode="decimal" autocomplete="off" data-q="${k}" value="${esc(i.qty)}" aria-label="Miktar"><input type="text" inputmode="decimal" autocomplete="off" data-pr="${k}" value="${esc(i.price)}" aria-label="Birim fiyat"${canProd()?'':' readonly title="Fiyatı sadece yetkili değiştirir"'}><button type="button" class="x" data-x="${k}" aria-label="Kaldır">✕</button></div>`).join(''):'<p class="empty">Sepet boş. Yukarıdan ürüne dokunun.</p>';totals()};
     chips();lines();info();
     b.querySelector('#pc').onclick=e=>{const t=e.target.closest('[data-p]');if(!t)return;addLine(t.dataset.p);lines()};
     b.querySelector('#ps').oninput=e=>{q=e.target.value;chips()};
@@ -598,7 +602,7 @@ function deliverOrder(s){
 }
 async function delTrade(kind,r){
   const lbl={sales:'Bu satış',payments:'Bu tahsilat',purchases:'Bu alım',spayments:'Bu ödeme',moves:'Bu stok hareketi'}[kind];
-  if(!needDb())return;if(!isP())return toast('Silme yetkisi sadece patronda.');if(await ask(lbl+' silinsin mi? Bakiye ve stok otomatik düzelir.')){if(r._del)await run(delRec('deliveries',r._del));await run(delRec(kind,r),'Silindi')}
+  if(!needDb())return;if(!isP())return toast('Silme yetkisi sadece adminde.');if(await ask(lbl+' silinsin mi? Bakiye ve stok otomatik düzelir.')){if(r._del)await run(delRec('deliveries',r._del));await run(delRec(kind,r),'Silindi')}
 }
 function whoLine(el,r){if(!el)return;const nm=id=>uname(id)||'bir ekip üyesi';const parts=[];
   if(r.by)parts.push('Giren: '+nm(r.by));if(r.deliveredBy)parts.push('Teslim eden: '+nm(r.deliveredBy));if(r.editedBy)parts.push('Son düzenleyen: '+nm(r.editedBy));
@@ -690,7 +694,7 @@ function vHome(){
   const sp=specialDays();const fresh2=!prods().length&&!canProd();
   main.innerHTML=`<section class="hero"><div class="in"><small>${new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})} · bugünkü satış</small><div class="big">${tl(todayS)}</div><small>Bugün kasaya giren: ${tl(todayC)}</small></div></section>
 ${fresh&&isP()?`<div class="card" style="border-color:var(--pink)"><h3>Defterden sisteme geçiş — 3 adım</h3><ol style="margin:0 0 12px;padding-left:20px"><li><b>Ürünlerinizi ekleyin</b> (hazır çiçek listesini tek dokunuşla yükleyebilirsiniz)</li><li><b>Müşterilerinizi</b> defterdeki borçlarıyla aktarın</li><li>Artık her satışı <b>+ Satış</b> ile girin; bakiye, stok, rapor kendiliğinden tutulur</li></ol><div class="row"><button class="btn" id="seed">Hazır çiçek listesini yükle</button><button class="btn gh" id="bc">Müşterileri aktar</button></div></div>`:''}
-${fresh2?'<div class="warnbox">Ürün listesi henüz boş. Patron ürünleri ekleyince satış girebilirsiniz.</div>':''}
+${fresh2?'<div class="warnbox">Ürün listesi henüz boş. Admin ürünleri ekleyince satış girebilirsiniz.</div>':''}
 <div class="kpis"><div class="kpi"><small>Bu ay satış</small><b>${tl(monthS)}</b></div><div class="kpi"><small>Toplam alacak</small><b class="neg">${tl(recv)}</b></div><div class="kpi"><small>Geciken alacak</small><b>${tl(ods.reduce((a,x)=>a+x.v,0))}</b><small>${ods.length} müşteri</small></div>${isP()?`<div class="kpi"><small>Tedarikçilere borç</small><b>${tl(debt)}</b></div>`:''}</div>
 <div class="qa"><button class="btn pk" data-a="sale">+ Satış</button><button class="btn" data-a="pay">Tahsilat al</button>${isP()?'<button class="btn gh" data-a="buy">Alım gir</button>':''}<button class="btn gh" data-a="ord">Ön sipariş</button><button class="btn gh" data-a="rem">Hatırlatma</button></div>
 <div class="card"><h3>Yaklaşan özel günler</h3><div class="days">${sp.map(x=>`<div class="day"><b>${x.left}</b><span>gün · ${esc(x.n)}</span><br><small style="color:var(--mute)">${fdateS(x.d)}</small></div>`).join('')}</div>${sp[0]&&sp[0].left<=30?`<p style="margin:10px 0 0;font-size:14px;color:var(--mute)">${esc(sp[0].n)} yaklaşıyor: ön siparişleri toplayıp tedarikçi siparişini erken verin.</p>`:''}</div>
@@ -860,24 +864,24 @@ const busy=(f,on)=>{const b=f.querySelector('button.btn');if(b){b.disabled=on;b.
 let OWNER=null,subs=[],kicked=false;
 
 function gateLogin(msg){
-  showGate(`<h2>Giriş yap</h2><p>${esc(msg||'Size verilen kullanıcı adı ve şifreyle girin. Patron e-posta adresiyle girer.')}</p>
+  showGate(`<h2>Giriş yap</h2><p>${esc(msg||'Size verilen kullanıcı adı ve şifreyle girin. Admin e-posta adresiyle girer.')}</p>
 <form id="gf"><label class="f"><span>Kullanıcı adı veya e-posta</span><input name="u" autocomplete="username" autocapitalize="none" required></label>
 <label class="f"><span>Şifre</span><input name="p" type="password" autocomplete="current-password" required></label>
 <div class="gerr" id="ge"></div><button class="btn">Giriş yap</button></form><button class="lnk" id="fg">Şifremi unuttum</button>`,g=>{
     g.querySelector('#gf').onsubmit=async e=>{e.preventDefault();const f=e.target;busy(f,true);g.querySelector('#ge').textContent='';
       try{await auth.signInWithEmailAndPassword(toEmail(f.elements.u.value),f.elements.p.value)}catch(err){g.querySelector('#ge').textContent=fbErr(err);busy(f,false)}};
     g.querySelector('#fg').onclick=async()=>{const u=g.querySelector('[name=u]').value.trim();const ge=g.querySelector('#ge');
-      if(!u.includes('@')){ge.textContent='Ekip üyeleri yeni şifreyi patrondan ister. Patron iseniz önce e-posta adresinizi yazın.';return}
+      if(!u.includes('@')){ge.textContent='Ekip üyeleri yeni şifreyi adminden ister. Admin iseniz önce e-posta adresinizi yazın.';return}
       try{await auth.sendPasswordResetEmail(u);ge.textContent='Şifre yenileme bağlantısı e-postanıza gönderildi.'}catch(err){ge.textContent=fbErr(err)}};
   });
 }
 function gateSetup(){
-  showGate(`<h2>İlk kurulum</h2><p>Bu adreste henüz patron hesabı yok. Patron hesabını şimdi siz açın. Ekibi daha sonra uygulamanın içinden eklersiniz.</p>
+  showGate(`<h2>İlk kurulum</h2><p>Bu adreste henüz admin hesabı yok. Admin hesabını şimdi siz açın. Ekibi daha sonra uygulamanın içinden eklersiniz.</p>
 <form id="gf"><label class="f"><span>İşletme adı</span><input name="biz" required placeholder="Örn: Yıldız Çiçek Toptan"></label>
 <label class="f"><span>Adınız</span><input name="name" required autocomplete="name"></label>
 <label class="f"><span>E-posta</span><input name="email" type="email" required autocomplete="email"></label>
 <label class="f"><span>Şifre (en az 6 karakter)</span><input name="p" type="password" minlength="6" required autocomplete="new-password"></label>
-<div class="gerr" id="ge"></div><button class="btn">Patron hesabını aç</button></form><button class="lnk" id="hl">Zaten hesabım var, giriş yap</button>`,g=>{
+<div class="gerr" id="ge"></div><button class="btn">Admin hesabını aç</button></form><button class="lnk" id="hl">Zaten hesabım var, giriş yap</button>`,g=>{
     g.querySelector('#hl').onclick=()=>gateLogin();
     g.querySelector('#gf').onsubmit=async e=>{e.preventDefault();const f=e.target.elements;busy(e.target,true);const ge=g.querySelector('#ge');ge.textContent='';
       try{SETUP={biz:f.biz.value.trim(),name:f.name.value.trim()};
@@ -900,7 +904,7 @@ async function enter(u){
   OWNER=o.data();
   if(OWNER.uid===u.uid)ROLE='patron';
   else{let me=null;try{const d=await db.collection('users').doc(u.uid).get();me=d.exists?d.data():null}catch(e){console.error(e)}
-    if(!me||!me.active||!ROLES[me.role]||me.role==='patron'){gateMsg('Hesabınız kapalı','Bu hesapla giriş izni yok. Patrondan hesabınızı açmasını isteyin.','Çıkış yap');return}
+    if(!me||!me.active||!ROLES[me.role]||me.role==='patron'){gateMsg('Hesabınız kapalı','Bu hesapla giriş izni yok. Adminden hesabınızı açmasını isteyin.','Çıkış yap');return}
     ROLE=me.role}
   ME=u.uid;kicked=false;hideGate();if(OWNER.biz)document.title=OWNER.biz+' · Çiçek Toptan';
   const ac=$('#acct');ac.hidden=false;ac.onclick=accountSheet;
