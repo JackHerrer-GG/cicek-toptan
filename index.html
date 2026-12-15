@@ -385,13 +385,16 @@ function customerForm(id,after){
 ${isP()?`<label class="f"><span>Ödeme vadesi (gün)</span><input name="vade" type="number" inputmode="numeric" value="${esc(c.vade??30)}"></label>`:'<span></span>'}</div>
 <datalist id="dl">${[...new Set(custs().map(x=>x.district).filter(Boolean))].map(d=>opt(d,d)).join('')}</datalist>
 <label class="f"><span>Adres</span><input name="address" value="${esc(c.address)}"></label>
+<div class="g2"><label class="f"><span>Vergi no / TC kimlik no</span><input name="taxNo" inputmode="numeric" autocomplete="off" maxlength="14" value="${esc(c.taxNo)}" placeholder="10 veya 11 hane"></label>
+<label class="f"><span>Vergi dairesi</span><input name="taxOffice" value="${esc(c.taxOffice)}" placeholder="Örn: Muratpaşa"></label></div>
 ${isP()?`<div class="g2"><label class="f"><span>Kredi limiti (₺, boş = yok)</span><input name="limit" type="text" inputmode="decimal" autocomplete="off" value="${esc(c.limit)}"></label>
 <label class="f"><span>Defterdeki devir borcu (₺)</span><input name="opening" type="text" inputmode="decimal" autocomplete="off" value="${esc(c.opening)}" placeholder="0"></label></div>
 <label class="f"><span>Devir tarihi</span><input name="since" type="date" value="${esc(c.since||today())}"></label>`:''}
 <label class="f"><span>Not</span><textarea name="note" placeholder="Örn: Cuma günleri teslim, kırmızı gülü çok alır">${esc(c.note)}</textarea></label>
 <div class="row"><button class="btn" style="flex:1">Kaydet</button>${id&&isP()?'<button type="button" class="btn dn" id="del">Sil</button>':''}</div></form>`;
     b.querySelector('#fm').onsubmit=async e=>{e.preventDefault();if(!needDb())return;const f=Object.fromEntries(new FormData(e.target));
-      const nid=id||uid();const rec={...clean(c),name:f.name.trim(),person:f.person.trim(),phone:f.phone.trim(),district:f.district.trim(),address:f.address.trim(),note:f.note.trim(),ts:c.ts||Date.now()};
+      const tn=(f.taxNo||'').replace(/\D/g,'');if(tn&&tn.length!==10&&tn.length!==11)return toast('Vergi no 10 hane, TC kimlik no 11 hane olmalı');
+      const nid=id||uid();const rec={...clean(c),name:f.name.trim(),person:f.person.trim(),phone:f.phone.trim(),district:f.district.trim(),address:f.address.trim(),taxNo:tn,taxOffice:(f.taxOffice||'').trim(),note:f.note.trim(),ts:c.ts||Date.now()};
       if(isP())Object.assign(rec,{vade:P(f.vade)||30,limit:f.limit===''?'':P(f.limit),opening:P(f.opening),since:f.since||today()});
       else if(!id)Object.assign(rec,{vade:30,limit:'',opening:0,since:today(),by:ME});
       if(await run(putDoc('customers',nid,rec),'Müşteri kaydedildi')){if(!S.customers[nid])S.customers[nid]={...rec,id:nid};derive();popSheet();after&&after(nid)}};
@@ -565,10 +568,10 @@ function reminderForm(cid){
 }
 function bulkCustomers(){
   pushSheet({title:()=>'Defterden toplu müşteri aktar',render(b){
-    b.innerHTML=`<p style="margin-top:0;color:var(--mute)">Her satıra bir müşteri yazın. Alanları noktalı virgül ( ; ) ile ayırın:<br><b>Ad ; Telefon ; Bölge ; Defterdeki borç</b><br>Sadece ad da yazabilirsiniz.</p>
-<textarea id="tx" style="min-height:200px" placeholder="Lale Çiçekçilik ; 0532 111 22 33 ; Muratpaşa ; 4500&#10;Gül Bahçesi ; 0505 222 33 44 ; Konyaaltı ; 0&#10;Papatya Çiçek"></textarea>
+    b.innerHTML=`<p style="margin-top:0;color:var(--mute)">Her satıra bir müşteri yazın. Alanları noktalı virgül ( ; ) ile ayırın:<br><b>Ad ; Telefon ; Bölge ; Defterdeki borç ; Vergi no ; Vergi dairesi</b><br>Sadece ad da yazabilirsiniz. Boş bırakacağınız alanın yerine iki noktalı virgül yan yana yazın.</p>
+<textarea id="tx" style="min-height:200px" placeholder="Lale Çiçekçilik ; 0532 111 22 33 ; Muratpaşa ; 4500&#10;Gül Bahçesi ; 0505 222 33 44 ; Konyaaltı ; 0&#10;Papatya Çiçek ; ; ; 0 ; 1234567890 ; Muratpaşa"></textarea>
 <p id="pv" style="color:var(--mute);font-size:14px"></p><button class="btn" id="sv" style="width:100%">Aktar</button>`;
-    const parse=()=>b.querySelector('#tx').value.split('\n').map(l=>l.split(/[;\t]/).map(x=>x.trim())).filter(a=>a[0]).map(a=>({name:a[0],phone:a[1]||'',district:a[2]||'',opening:P((a[3]||'').replace(/\s|₺|TL/gi,'').replace(/\.(?=\d{3}(\D|$))/g,''))}));
+    const parse=()=>b.querySelector('#tx').value.split('\n').map(l=>l.split(/[;\t]/).map(x=>x.trim())).filter(a=>a[0]).map(a=>({name:a[0],phone:a[1]||'',district:a[2]||'',opening:P((a[3]||'').replace(/\s|₺|TL/gi,'').replace(/\.(?=\d{3}(\D|$))/g,'')),taxNo:(a[4]||'').replace(/\D/g,''),taxOffice:a[5]||''}));
     b.querySelector('#tx').oninput=()=>{const r=parse();b.querySelector('#pv').textContent=r.length?`${r.length} müşteri, toplam devir borcu ${tl(r.reduce((a,x)=>a+x.opening,0))}`:''};
     b.querySelector('#sv').onclick=async e=>{if(!needDb())return;const r=parse();if(!r.length)return toast('Liste boş');e.target.disabled=true;let n=0;
       for(const x of r){if(await run(putDoc('customers',uid(),{...x,person:'',address:'',vade:30,limit:'',since:today(),note:'',ts:Date.now()})))n++}
@@ -636,7 +639,7 @@ function customerDetail(id){
     b.innerHTML=`<div class="bal"><small style="color:var(--mute)">Güncel bakiye</small><div class="big">${balTxt(v)}</div>
 <span style="color:var(--mute);font-size:14px">${od?`<span class="tag p">${od} gün gecikmiş</span> · `:''}Vade ${esc(c.vade||30)} gün${c.limit?` · Limit ${tl(c.limit)}`:''} · Bu ay ${tl(thisMonth)} alım${LAST[id]?' · Son alım '+fdateS(LAST[id]):''}</span></div>
 <div class="qa"><button class="btn pk" id="s">+ Satış</button><button class="btn" id="p">Tahsilat al</button>${wa?`<a class="btn gh" style="text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">${v>0?'WhatsApp hatırlat':'WhatsApp'}</a>`:''}<button class="btn gh" id="r">Hatırlatma</button><button class="btn gh" id="e">Düzenle</button></div>
-<p style="color:var(--mute);font-size:14px;margin:0 0 12px">${[c.person,c.phone,c.district,c.address].filter(Boolean).map(esc).join(' · ')||'İletişim bilgisi yok'}${c.note?`<br>📝 ${esc(c.note)}`:''}</p>
+<p style="color:var(--mute);font-size:14px;margin:0 0 12px">${[c.person,c.phone,c.district,c.address].filter(Boolean).map(esc).join(' · ')||'İletişim bilgisi yok'}${c.taxNo?`<br>${c.taxNo.length===11?'TCKN':'VKN'} ${esc(c.taxNo)}${c.taxOffice?' · '+esc(c.taxOffice)+' V.D.':''}`:(c.taxOffice?`<br>${esc(c.taxOffice)} V.D.`:'')}${c.note?`<br>📝 ${esc(c.note)}`:''}</p>
 ${orders.length?`<div class="card"><h3>Bekleyen ön siparişler</h3><div class="list">${orders.map(s=>`<button class="it" data-o="${esc(s.id)}"><span class="m"><span class="t">${fdate(s.date)}</span><span class="s">${esc((s.items||[]).map(i=>num(i.qty)+' '+i.name).join(', '))}</span></span><span class="r">${tl(s.total)}</span></button>`).join('')}</div></div>`:''}
 <div class="card"><h3>Cari hesap ekstresi<span class="sp"></span>${rows.length>25&&!all?'<button class="chip" id="all">Tümü</button>':''}</h3>
 ${rows.length?`<table class="led stack"><thead><tr><th>Tarih</th><th>Açıklama</th><th class="n">Borç</th><th class="n">Alacak</th><th class="n">Bakiye</th></tr></thead><tbody>${shown.map((r,k)=>`<tr class="${r.ref?'cl':''}" data-k="${k}"><td>${fdateS(r.date)}</td><td>${esc(r.desc)}</td><td class="n">${r.debit?tl(r.debit):''}</td><td class="n">${r.credit?tl(r.credit):''}</td><td class="n"><b>${tl(r.bal)}</b></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Henüz hareket yok.</p>'}</div>`;
@@ -835,7 +838,7 @@ function subData(el){
 <div class="card"><h3>Toplu işlemler</h3><div class="qa"><button class="btn gh" data-x="bc">Defterden müşteri aktar</button><button class="btn gh" data-x="bp">Günlük fiyat güncelle</button><button class="btn gh" data-x="seed">Hazır çiçek listesi</button></div></div>
 `;
   el.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;const d=today();
-    if(x==='c')saveFile(`musteri-bakiyeleri-${d}.csv`,csv([['Müşteri','Yetkili','Telefon','Bölge','Bakiye (TL)','Geciken gün','Son alım','Vade (gün)'],...custs().map(c=>[c.name,c.person,c.phone,c.district,n2(B[c.id]||0),overdue(c.id),LAST[c.id]||'',c.vade])]));
+    if(x==='c')saveFile(`musteri-bakiyeleri-${d}.csv`,csv([['Müşteri','Yetkili','Telefon','Bölge','Bakiye (TL)','Geciken gün','Son alım','Vade (gün)','Vergi no','Vergi dairesi'],...custs().map(c=>[c.name,c.person,c.phone,c.district,n2(B[c.id]||0),overdue(c.id),LAST[c.id]||'',c.vade,c.taxNo||'',c.taxOffice||''])]));
     if(x==='s')saveFile(`satislar-${d}.csv`,csv([['Tarih','Müşteri','Durum','Ürün','Miktar','Birim','Birim fiyat','Tutar','Satış toplamı','Ödenen','Ödeme şekli','Not'],...D.sales.flatMap(s=>(s.items||[]).map((i,k)=>[s.date,cname(s.cid),s.status==='order'?'Ön sipariş':'Teslim',i.name,n2(i.qty),i.unit,n2(i.price),n2(i.qty*i.price),k?'':n2(s.total),k?'':n2(s.paid),k?'':s.method,k?'':s.note]))]));
     if(x==='p')saveFile(`tahsilatlar-${d}.csv`,csv([['Tarih','Müşteri','Tutar','Şekil','Not'],...D.payments.map(p=>[p.date,cname(p.cid),n2(p.amount),p.method,p.note])]));
     if(x==='st')saveFile(`stok-${d}.csv`,csv([['Ürün','Kategori','Birim','Stok','Alış','Satış','Stok değeri'],...prods().map(p=>[p.name,p.cat,p.unit,n2(ST[p.id]||0),n2(p.buy),n2(p.sell),n2(Math.max(0,ST[p.id]||0)*P(p.buy))])]));
